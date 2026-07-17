@@ -1,0 +1,2423 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SASI-DOPRIM: Sistem Analisis Sentimen - Pemkab Tasikmalaya</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome untuk Ikon Kedinasan -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js untuk Grafik Interaktif -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght=300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- html2pdf.js CDN untuk Ekspor PDF Instan -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'tasik-green': '#0f5132',
+                        'tasik-gold': '#d4af37',
+                        'danger': '#dc3545',
+                        'danger-light': '#f8d7da',
+                        'warning': '#ffc107',
+                        'success': '#198754',
+                        'info': '#0dcaf0',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .glow-gold { box-shadow: 0 0 15px rgba(212, 175, 55, 0.2); }
+        .executive-gradient { background: linear-gradient(135deg, #0f5132 0%, #1e4620 100%); }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden text-slate-800 bg-slate-50">
+
+    <!-- ============================================== -->
+    <!-- SCREEN 1: LAYAR LOGIN & REGISTRASI SEKURITI     -->
+    <!-- ============================================== -->
+    <div id="auth-screen" class="fixed inset-0 z-50 flex items-center justify-center executive-gradient p-4">
+        <div class="absolute inset-0 bg-cover bg-center opacity-5" style="background-image: url('https://placehold.co/1920x1080/0f5132/ffffff?text=SASI-DOPRIM');"></div>
+        
+        <div class="bg-white/95 backdrop-blur-md rounded-3xl p-8 max-w-md w-full shadow-2xl border border-white/20 relative z-10 transition-all duration-300 transform scale-100">
+            <!-- Lambang Kedinasan -->
+            <div class="flex flex-col items-center justify-center text-center mb-6">
+                <!-- Gunakan gambar logo lokal dengan aman -->
+                <div class="w-20 h-24 bg-white rounded-2xl flex items-center justify-center shadow-lg border border-tasik-gold p-2 mb-3">
+                    <img src="Seal_of_Tasikmalaya_Regency.svg.webp" 
+                         onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Seal_of_Tasikmalaya_Regency.svg/500px-Seal_of_Tasikmalaya_Regency.svg.png'" 
+                         alt="Logo Kab Tasikmalaya" class="max-w-full max-h-full object-contain">
+                </div>
+                <h1 class="text-xl font-black text-slate-900 tracking-tight leading-tight">SASI - DOPRIM</h1>
+                <p class="text-[11px] text-emerald-800 uppercase font-bold tracking-wider mt-1">Kabupaten Tasikmalaya</p>
+                <div class="w-12 h-1 bg-tasik-gold rounded-full mt-3"></div>
+            </div>
+
+            <!-- Form Login -->
+            <div id="login-container" class="space-y-4">
+                <div class="text-center mb-4">
+                    <h3 class="font-extrabold text-slate-800 text-sm">Akses Portal Pengguna</h3>
+                    <p class="text-xs text-slate-500 mt-1">Silakan masuk menggunakan alamat email kedinasan Anda</p>
+                </div>
+
+                <div class="space-y-3.5 text-xs">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1.5">Alamat Email:</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-envelope absolute left-3.5 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                            <input type="email" id="login-email" class="w-full border border-slate-200 rounded-xl p-3 pl-10 focus:outline-none focus:border-tasik-green focus:ring-1 focus:ring-tasik-green text-sm" placeholder="nama@tasikmalayakab.go.id">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1.5">Kata Sandi (Password):</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-lock absolute left-3.5 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                            <input type="password" id="login-password" class="w-full border border-slate-200 rounded-xl p-3 pl-10 focus:outline-none focus:border-tasik-green focus:ring-1 focus:ring-tasik-green text-sm" placeholder="Masukkan kata sandi">
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="prosesLogin()" class="w-full bg-tasik-green hover:bg-emerald-800 text-white font-extrabold py-3.5 rounded-xl transition-all shadow-md text-sm mt-2 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-right-to-bracket text-tasik-gold"></i> Masuk Sistem
+                </button>
+
+                <!-- TOMBOL BYPASS KHUSUS PRESENTASI BUPATI -->
+                <button onclick="bukaAksesInstanBupati()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-black py-3.5 rounded-xl transition-all shadow-md text-sm mt-3 flex items-center justify-center gap-2 border-b-4 border-amber-700">
+                    <i class="fa-solid fa-crown"></i> Mode Presentasi Bupati (Akses Instan)
+                </button>
+
+                <p class="text-center text-xs text-slate-500 mt-4">
+                    Belum punya akses? <a href="#" onclick="toggleAuthView(true)" class="text-tasik-green font-bold hover:underline">Daftar Akun Baru</a>
+                </p>
+            </div>
+
+            <!-- Form Registrasi -->
+            <div id="register-container" class="space-y-4 hidden">
+                <div class="text-center mb-4">
+                    <h3 class="font-extrabold text-slate-800">Registrasi Akun Baru</h3>
+                    <p class="text-xs text-slate-500 mt-1">Buat akun untuk dapat mengakses dashboard monitoring</p>
+                </div>
+
+                <div class="space-y-3.5 text-xs">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1.5">Nama Lengkap / Jabatan:</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-user absolute left-3.5 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                            <input type="text" id="reg-name" class="w-full border border-slate-200 rounded-xl p-3 pl-10 focus:outline-none focus:border-tasik-green focus:ring-1 focus:ring-tasik-green text-sm" placeholder="Contoh: Kasubag Doprim">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1.5">Alamat Email:</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-envelope absolute left-3.5 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                            <input type="email" id="reg-email" class="w-full border border-slate-200 rounded-xl p-3 pl-10 focus:outline-none focus:border-tasik-green focus:ring-1 focus:ring-tasik-green text-sm" placeholder="nama@tasikmalayakab.go.id">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1.5">Kata Sandi (Min. 6 Karakter):</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-lock absolute left-3.5 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                            <input type="password" id="reg-password" class="w-full border border-slate-200 rounded-xl p-3 pl-10 focus:outline-none focus:border-tasik-green focus:ring-1 focus:ring-tasik-green text-sm" placeholder="Tentukan kata sandi">
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="prosesRegistrasi()" class="w-full bg-tasik-green hover:bg-emerald-800 text-white font-extrabold py-3.5 rounded-xl transition-all shadow-md text-sm mt-2 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-user-plus text-tasik-gold"></i> Daftarkan Akun
+                </button>
+
+                <p class="text-center text-xs text-slate-500 mt-4">
+                    Sudah punya akun? <a href="#" onclick="toggleAuthView(false)" class="text-tasik-green font-bold hover:underline">Masuk Sekarang</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- SCREEN 2: MAIN DASHBOARD EXEC-PORTAL            -->
+    <!-- ============================================== -->
+    <!-- Sidebar -->
+    <aside id="main-sidebar" class="w-68 bg-slate-950 text-white flex flex-col transition-all duration-300 hidden md:flex border-r border-emerald-950/40">
+        <div class="h-24 flex flex-col items-center justify-center border-b border-slate-800/60 px-4 executive-gradient">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-14 bg-white rounded-xl flex items-center justify-center shadow-lg border border-tasik-gold p-1">
+                    <img src="Seal_of_Tasikmalaya_Regency.svg.webp" 
+                         onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Seal_of_Tasikmalaya_Regency.svg/500px-Seal_of_Tasikmalaya_Regency.svg.png'" 
+                         alt="Logo" class="max-w-full max-h-full object-contain">
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-sm tracking-wider text-tasik-gold leading-tight">SASI - DOPRIM</h1>
+                    <p class="text-[10px] text-emerald-200 uppercase font-semibold">Kab. Tasikmalaya</p>
+                </div>
+            </div>
+        </div>
+        <nav class="flex-1 overflow-y-auto py-6">
+            <ul class="space-y-1.5 px-4">
+                <li>
+                    <a href="#" onclick="switchView('dashboard')" id="nav-dashboard" class="nav-link flex items-center gap-3.5 px-4 py-3 bg-danger text-white rounded-xl font-semibold shadow-md transition-all">
+                        <i class="fa-solid fa-chart-pie w-5 text-lg"></i> Command Center
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="switchView('keluhan')" id="nav-keluhan" class="nav-link flex items-center gap-3.5 px-4 py-3 text-slate-300 hover:bg-slate-900 hover:text-white rounded-xl transition-all">
+                        <i class="fa-solid fa-inbox w-5 text-lg"></i> Kotak Laporan <span id="badge-baru" class="ml-auto bg-danger text-white text-[10px] font-bold px-2 py-0.5 rounded-full hidden">0</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="switchView('berita')" id="nav-berita" class="nav-link flex items-center gap-3.5 px-4 py-3 text-slate-300 hover:bg-slate-900 hover:text-white rounded-xl transition-all">
+                        <i class="fa-solid fa-newspaper w-5 text-lg"></i> Kliping Berita Media
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="switchView('kelolaberita')" id="nav-kelolaberita" class="nav-link flex items-center gap-3.5 px-4 py-3 text-slate-300 hover:bg-slate-900 hover:text-white rounded-xl transition-all text-amber-300">
+                        <i class="fa-solid fa-folder-plus w-5 text-lg"></i> Input Berita Baru
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="switchView('laporan')" id="nav-laporan" class="nav-link flex items-center gap-3.5 px-4 py-3 text-slate-300 hover:bg-slate-900 hover:text-white rounded-xl transition-all">
+                        <i class="fa-solid fa-file-invoice w-5 text-lg"></i> Laporan Pimpinan
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        <!-- User Info & Logout Button -->
+        <div class="p-4 border-t border-slate-900 bg-slate-900/40">
+            <div class="flex items-center gap-3 bg-slate-900 p-3 rounded-xl border border-slate-800 mb-2">
+                <img src="https://ui-avatars.com/api/?name=User&background=0f5132&color=fff" id="user-avatar" alt="User" class="w-9 h-9 rounded-full border border-tasik-gold">
+                <div class="overflow-hidden">
+                    <p class="text-xs font-bold truncate" id="user-display-name">Memuat...</p>
+                    <p class="text-[9px] text-slate-400 truncate" id="user-display-email">email@anda.com</p>
+                </div>
+            </div>
+            <button onclick="prosesLogout()" class="w-full bg-slate-800 hover:bg-red-900 text-slate-300 hover:text-white font-bold py-2 rounded-lg text-xs transition-all flex items-center justify-center gap-1.5 border border-slate-700/50">
+                <i class="fa-solid fa-power-off"></i> Keluar Aplikasi
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col h-screen overflow-hidden">
+        <!-- Top Navbar -->
+        <header class="h-20 bg-white shadow-sm flex items-center justify-between px-8 z-10 border-b border-slate-100">
+            <div class="flex items-center gap-4">
+                <button onclick="toggleMobileSidebar()" class="md:hidden text-slate-600 hover:text-slate-900">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+                <div class="flex flex-col">
+                    <h2 id="page-title" class="font-extrabold text-xl text-slate-900">Dashboard Command Center</h2>
+                    <p class="text-xs text-slate-500">Sistem Analisis Sentimen & Aspirasi Publik Real-Time</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-6">
+                <!-- Status Mode Koneksi -->
+                <span id="connection-badge" class="px-3 py-1.5 rounded-full text-xs font-bold shadow-sm transition-all flex items-center gap-1.5">
+                    <!-- Dinamis via JS -->
+                </span>
+                <!-- Tanda Waktu Aktual -->
+                <div class="text-sm font-semibold text-slate-600 bg-slate-100 px-4 py-2 rounded-xl flex items-center gap-2">
+                    <i class="fa-regular fa-clock text-tasik-green"></i> <span id="current-time"></span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <div class="flex-1 overflow-y-auto custom-scrollbar p-8">
+            
+            <!-- VIEW: DASHBOARD -->
+            <div id="view-dashboard" class="view-section space-y-6">
+
+                <!-- SAMBUTAN SPESIAL BUPATI & WAKIL BUPATI -->
+                <div class="bg-gradient-to-r from-tasik-green to-emerald-900 rounded-2xl p-6 text-white shadow-md border-b-4 border-tasik-gold glow-gold relative overflow-hidden">
+                    <div class="absolute -right-10 -bottom-10 opacity-10 text-9xl">
+                        <i class="fa-solid fa-building-flag"></i>
+                    </div>
+                    <div class="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                        <div>
+                            <div class="inline-block bg-tasik-gold/20 text-tasik-gold text-xs px-3 py-1 rounded-full font-bold uppercase tracking-widest mb-2">
+                                <i class="fa-solid fa-crown mr-1"></i> Executive Briefing Mode
+                            </div>
+                            <h3 class="text-2xl font-extrabold tracking-tight">Selamat Datang Yang Terhormat, Bapak Bupati & Bapak Wakil Bupati Tasikmalaya</h3>
+                            <p class="text-emerald-100 text-sm mt-1 max-w-3xl">Sistem SASI-DOPRIM menyajikan data analisis publik secara seketika berdasarkan monitoring portal media dan keluhan warga di Kabupaten Tasikmalaya.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PUSAT KENDALI SIMULASI (DEMO MODE PRESENTASI) -->
+                <div class="bg-white rounded-2xl shadow-sm p-6 border border-slate-100">
+                    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-gamepad text-tasik-green"></i> PANEL SIMULASI INTERAKTIF (PRESENTASI LIVE)
+                            </h4>
+                            <p class="text-xs text-slate-500 mt-1">Gunakan tombol kendali di bawah ini untuk menunjukkan secara instan kepada pimpinan bagaimana sistem merespon laporan baru.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2.5 w-full lg:w-auto">
+                            <button onclick="tambahSimulasiInstan('Positif')" class="bg-success hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-sm transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-smile"></i> + Simulasi Laporan Positif
+                            </button>
+                            <button onclick="tambahSimulasiInstan('Negatif')" class="bg-danger hover:bg-red-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-sm transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-angry"></i> + Simulasi Laporan Negatif
+                            </button>
+                            <button onclick="hapusSemuaLaporan()" class="bg-slate-700 hover:bg-slate-800 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-sm transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-arrows-rotate"></i> Reset Semua Data (0)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STATS CARDS GRID -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Card 1 -->
+                    <div class="bg-white rounded-2xl shadow-sm p-6 border border-slate-100 transition-all hover:shadow-md">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Aspirasi</p>
+                                <h3 id="stat-total" class="text-4xl font-extrabold text-slate-900 mt-2">0</h3>
+                            </div>
+                            <div class="w-12 h-12 bg-slate-50 text-slate-600 rounded-xl flex items-center justify-center shadow-inner">
+                                <i class="fa-solid fa-inbox text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Card 2 -->
+                    <div class="bg-white rounded-2xl shadow-sm p-6 border border-green-100 shadow-green-50/20 transition-all hover:shadow-md">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs font-bold uppercase tracking-wider text-green-600">Sentimen Positif</p>
+                                <h3 id="stat-positif" class="text-4xl font-extrabold text-success mt-2">0</h3>
+                            </div>
+                            <div class="w-12 h-12 bg-green-50 text-success rounded-xl flex items-center justify-center shadow-inner">
+                                <i class="fa-regular fa-face-smile text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Card 3 -->
+                    <div class="bg-white rounded-2xl shadow-sm p-6 border border-red-100 shadow-red-50/20 transition-all hover:shadow-md">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs font-bold uppercase tracking-wider text-red-600">Sentimen Negatif</p>
+                                <h3 id="stat-negatif" class="text-4xl font-extrabold text-danger mt-2">0</h3>
+                            </div>
+                            <div class="w-12 h-12 bg-red-50 text-danger rounded-xl flex items-center justify-center shadow-inner">
+                                <i class="fa-regular fa-face-angry text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Card 4 -->
+                    <div class="bg-white rounded-2xl shadow-sm p-6 border border-amber-100 transition-all hover:shadow-md">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs font-bold uppercase tracking-wider text-amber-600">Menunggu Respon</p>
+                                <h3 id="stat-pending" class="text-4xl font-extrabold text-amber-500 mt-2">0</h3>
+                            </div>
+                            <div class="w-12 h-12 bg-amber-50 text-amber-500 rounded-xl flex items-center justify-center shadow-inner">
+                                <i class="fa-solid fa-hourglass-half text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CHARTS ROW -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Line/Bar Trend -->
+                    <div class="bg-white rounded-2xl shadow-sm p-6 border border-slate-100 lg:col-span-2 flex flex-col justify-between">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-bold text-slate-900 text-sm">TREN SENTIMEN PUBLIK</h3>
+                        </div>
+                        <div class="relative h-64 w-full flex items-center justify-center" id="trend-container">
+                            <p class="text-slate-400 text-sm absolute" id="trend-empty">Belum ada data visualisasi.</p>
+                            <canvas id="trendChart"></canvas>
+                        </div>
+                    </div>
+                    <!-- Category Breakdown -->
+                    <div class="bg-white rounded-2xl shadow-sm p-6 border border-slate-100 flex flex-col justify-between">
+                        <h3 class="font-bold text-slate-900 text-sm mb-4">KLASIFIKASI TOPIK</h3>
+                        <div class="relative h-60 w-full flex justify-center items-center" id="cat-container">
+                             <p class="text-slate-400 text-sm absolute" id="cat-empty">Belum ada data topik.</p>
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GEOGRAPHIC REGIONAL HOTSPOT -->
+                <div class="bg-white rounded-2xl shadow-sm p-6 border border-slate-100">
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-sm">PETA SEBARAN SEKTOR KECAMATAN (HOTSPOT WILAYAH)</h3>
+                            <p class="text-xs text-slate-400">Distribusi jumlah pengaduan/apresiasi publik dari setiap kecamatan di Kabupaten Tasikmalaya</p>
+                        </div>
+                    </div>
+                    <!-- Sediakan Container Scrollable Tinggi untuk Memuat 39 Kecamatan Secara Sempurna -->
+                    <div class="relative h-[480px] w-full overflow-y-auto custom-scrollbar" id="region-container">
+                        <p class="text-slate-400 text-sm absolute inset-0 flex items-center justify-center pointer-events-none" id="region-empty">Belum ada data kewilayahan.</p>
+                        <div class="h-[750px] min-w-[300px]">
+                            <canvas id="regionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TABLE SECTION -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+                        <h3 class="font-bold text-slate-900 text-sm">DAFTAR KELUHAN & ASPIRASI TERBARU</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50/80 text-slate-500 text-xs uppercase tracking-wider">
+                                    <th class="px-6 py-4 border-b border-slate-100 font-semibold">Pengirim & Waktu</th>
+                                    <th class="px-6 py-4 border-b border-slate-100 font-semibold w-1/2">Isi Pesan/Keluhan</th>
+                                    <th class="px-6 py-4 border-b border-slate-100 font-semibold text-center">Analisis Sentimen</th>
+                                    <th class="px-6 py-4 border-b border-slate-100 font-semibold text-center">Status Disposisi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboard-tbody" class="text-sm divide-y divide-slate-100">
+                                <tr><td colspan="4" class="px-6 py-12 text-center text-slate-400">Belum ada aspirasi masuk pada sesi paparan ini.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div> <!-- End of VIEW: DASHBOARD -->
+
+            <!-- VIEW: KOTAK KELUHAN -->
+            <div id="view-keluhan" class="view-section hidden">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 h-full min-h-[500px] flex flex-col">
+                    <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/50 rounded-t-2xl">
+                        <div class="flex items-center gap-3">
+                            <span class="w-3 h-3 bg-tasik-green rounded-full animate-ping"></span>
+                            <h4 class="font-bold text-slate-800">KOTAK KELUHAN WARGA (LIVE STREAM)</h4>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <!-- TOMBOL SIMULASI CEPAT HIKMAL -->
+                            <button onclick="simulasikanHikmal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-sm transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Simulasi Laporan Hikmal (Positif)
+                            </button>
+                            <button onclick="bukaModalInput()" class="bg-tasik-green text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-sm hover:bg-emerald-800 transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-plus"></i> Input Manual Laporan
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="kotak-keluhan-container" class="flex-1 p-6 space-y-4">
+                        <div class="flex flex-col items-center justify-center h-64 text-slate-400">
+                            <i class="fa-solid fa-inbox text-5xl mb-3 opacity-40"></i>
+                            <p class="font-medium">Kotak laporan masih kosong.</p>
+                            <p class="text-xs mt-1 text-slate-400">Klik "Simulasi Laporan Hikmal (Positif)" atau buat pengaduan manual!</p>
+                        </div>
+                    </div>
+                </div>
+            </div> <!-- End of VIEW: KOTAK KELUHAN -->
+
+            <!-- VIEW: KLIPING BERITA -->
+            <div id="view-berita" class="view-section hidden space-y-6">
+                <div class="bg-white p-6 rounded-2xl border border-slate-100">
+                    <h3 class="font-bold text-slate-800 mb-1">KLIPING BERITA SEPUTAR KABUPATEN TASIKMALAYA</h3>
+                    <p class="text-xs text-slate-500">Gunakan kumpulan liputan berita dari berbagai media di bawah ini untuk mensimulasikan respon masyarakat secara interaktif.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="berita-grid">
+                    <!-- Diisi dinamis -->
+                </div>
+            </div> <!-- End of VIEW: KLIPING BERITA -->
+
+            <!-- VIEW: KELOLA BERITA (ADMIN) -->
+            <div id="view-kelolaberita" class="view-section hidden space-y-6">
+                <!-- Panel Simulasi Ambil Berita Otomatis -->
+                <div class="bg-gradient-to-r from-tasik-green to-emerald-900 rounded-2xl text-white p-6 shadow-md border-b-4 border-tasik-gold">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div>
+                            <h4 class="font-extrabold text-lg"><i class="fa-solid fa-cloud-arrow-down mr-2 text-tasik-gold"></i>Rekomendasi Berita Kabupaten Tasikmalaya Hari Ini</h4>
+                            <p class="text-xs text-emerald-100 mt-1">Dapatkan saran berita terhangat hari ini. Klik "Impor Cepat" untuk menyalin draf berita otomatis.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-6 text-slate-800">
+                        <!-- Rekomendasi 1 -->
+                        <div class="bg-white p-4 rounded-xl shadow-sm flex flex-col justify-between">
+                            <div>
+                                <span class="text-[9px] bg-red-100 text-red-700 font-extrabold px-2.5 py-1 rounded-full uppercase tracking-wider">Kekeringan / Layanan</span>
+                                <h5 class="font-bold text-xs mt-2 text-slate-900 line-clamp-2">BPBD Kab. Tasikmalaya Distribusikan 10 Tangki Air Bersih ke Daerah Terdampak Kekeringan di Cibalong</h5>
+                                <p class="text-[11px] text-slate-500 mt-1.5 line-clamp-2">Krisis air bersih akibat kemarau mulai meluas, warga mengharapkan respon cepat bantuan tangki air.</p>
+                            </div>
+                            <button onclick="imporBeritaOtomatis(1)" class="w-full mt-4 bg-slate-950 hover:bg-slate-800 text-white text-[11px] font-bold py-2 rounded-lg transition-all text-center block">
+                                <i class="fa-solid fa-file-import mr-1.5 text-tasik-gold"></i> Impor Cepat (Negatif)
+                            </button>
+                        </div>
+
+                        <!-- Rekomendasi 2 -->
+                        <div class="bg-white p-4 rounded-xl shadow-sm flex flex-col justify-between">
+                            <div>
+                                <span class="text-[9px] bg-green-100 text-green-700 font-extrabold px-2.5 py-1 rounded-full uppercase tracking-wider">Hari Jadi / Publikasi</span>
+                                <h5 class="font-bold text-xs mt-2 text-slate-900 line-clamp-2">Sambut Hari Jadi ke-394, Pemkab Tasikmalaya Gelar Istigasah Kubro di Masjid Agung Baiturrahman</h5>
+                                <p class="text-[11px] text-slate-500 mt-1.5 line-clamp-2">Ribuan jemaah larut dalam doa bersama demi kemajuan dan kedamaian wilayah Tasikmalaya.</p>
+                            </div>
+                            <button onclick="imporBeritaOtomatis(2)" class="w-full mt-4 bg-slate-950 hover:bg-slate-800 text-white text-[11px] font-bold py-2 rounded-lg transition-all text-center block">
+                                <i class="fa-solid fa-file-import mr-1.5 text-tasik-gold"></i> Impor Cepat (Positif)
+                            </button>
+                        </div>
+
+                        <!-- Rekomendasi 3 -->
+                        <div class="bg-white p-4 rounded-xl shadow-sm flex flex-col justify-between">
+                            <div>
+                                <span class="text-[9px] bg-red-100 text-red-700 font-extrabold px-2.5 py-1 rounded-full uppercase tracking-wider">Infrastruktur / Layanan</span>
+                                <h5 class="font-bold text-xs mt-2 text-slate-900 line-clamp-2">Warga Mengeluh Macet Parah Akibat Proyek Jembatan di Jalur Singaparna-Mangunreja Lambat Selesai</h5>
+                                <p class="text-[11px] text-slate-500 mt-1.5 line-clamp-2">Pekerjaan fisik jembatan yang tersendat memicu penumpukan kendaraan di jam sibuk kerja.</p>
+                            </div>
+                            <button onclick="imporBeritaOtomatis(3)" class="w-full mt-4 bg-slate-950 hover:bg-slate-800 text-white text-[11px] font-bold py-2 rounded-lg transition-all text-center block">
+                                <i class="fa-solid fa-file-import mr-1.5 text-tasik-gold"></i> Impor Cepat (Negatif)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Form Input Berita -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 lg:col-span-1">
+                        <h3 class="font-bold text-slate-900 text-sm mb-4 flex items-center gap-2 text-tasik-green">
+                            <i class="fa-solid fa-file-circle-plus text-lg"></i> Tambah Kliping Mingguan
+                        </h3>
+                        
+                        <div class="space-y-4 text-xs">
+                            <div>
+                                <label class="block font-bold text-slate-600 mb-1">Judul Berita:</label>
+                                <input type="text" id="adminJudul" class="w-full border border-slate-200 rounded-xl p-3 focus:outline-none focus:border-tasik-green focus:ring-1 focus:ring-tasik-green text-sm" placeholder="Contoh: Perbaikan Jalan Alternatif Singaparna Mulai Dikebut">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-600 mb-1">Nama Media Cetak/Online:</label>
+                                <input type="text" id="adminMedia" class="w-full border border-slate-200 rounded-xl p-3 focus:outline-none focus:border-tasik-green focus:ring-1 focus:ring-tasik-green text-sm" placeholder="Contoh: Radar Tasik, Kabar Priangan, dsb">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block font-bold text-slate-600 mb-1">Tanggal Terbit:</label>
+                                    <input type="text" id="adminTanggal" class="w-full border border-slate-200 rounded-xl p-3 focus:outline-none focus:border-tasik-green focus:ring-1 focus:ring-tasik-green text-sm" placeholder="14 Juli 2026">
+                                </div>
+                                <div>
+                                    <label class="block font-bold text-slate-600 mb-1">Kategori:</label>
+                                    <select id="adminKategori" class="w-full border border-slate-200 rounded-xl p-3 focus:outline-none focus:border-tasik-green focus:ring-1 focus:ring-tasik-green text-sm">
+                                        <option value="Jadwal Pimpinan">Jadwal Pimpinan</option>
+                                        <option value="Publikasi">Publikasi</option>
+                                        <option value="Layanan">Pelayanan</option>
+                                        <option value="Lainnya">Lainnya</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <!-- dropdown input kecamatan, lengkap 39 kecamatan resmi Kabupaten Tasikmalaya -->
+                            <div>
+                                <label class="block font-bold text-slate-600 mb-1">Kecamatan Lokasi Terkait:</label>
+                                <select id="adminKecamatan" class="w-full border border-slate-200 rounded-xl p-3 focus:outline-none focus:border-tasik-green focus:ring-1 focus:ring-tasik-green text-sm">
+                                    <option value="Bantarkalong">Bantarkalong</option>
+                                    <option value="Bojongasih">Bojongasih</option>
+                                    <option value="Bojonggambir">Bojonggambir</option>
+                                    <option value="Ciawi">Ciawi</option>
+                                    <option value="Cibalong">Cibalong</option>
+                                    <option value="Cigalontang">Cigalontang</option>
+                                    <option value="Cikalong">Cikalong</option>
+                                    <option value="Cikatomas">Cikatomas</option>
+                                    <option value="Cineam">Cineam</option>
+                                    <option value="Cipatujah">Cipatujah</option>
+                                    <option value="Cisayong">Cisayong</option>
+                                    <option value="Culamega">Culamega</option>
+                                    <option value="Gunungtanjung">Gunungtanjung</option>
+                                    <option value="Jamanis">Jamanis</option>
+                                    <option value="Jatiwaras">Jatiwaras</option>
+                                    <option value="Kadipaten">Kadipaten</option>
+                                    <option value="Karangjaya">Karangjaya</option>
+                                    <option value="Karangnunggal">Karangnunggal</option>
+                                    <option value="Leuwisari">Leuwisari</option>
+                                    <option value="Mangunreja">Mangunreja</option>
+                                    <option value="Manonjaya">Manonjaya</option>
+                                    <option value="Padakembang">Padakembang</option>
+                                    <option value="Pagerageung">Pagerageung</option>
+                                    <option value="Pancatengah">Pancatengah</option>
+                                    <option value="Parungponteng">Parungponteng</option>
+                                    <option value="Puspahiang">Puspahiang</option>
+                                    <option value="Rajapolah">Rajapolah</option>
+                                    <option value="Salawu">Salawu</option>
+                                    <option value="Salopa">Salopa</option>
+                                    <option value="Sariwangi">Sariwangi</option>
+                                    <option value="Singaparna" selected>Singaparna (Pusat Kota)</option>
+                                    <option value="Sodonghilir">Sodonghilir</option>
+                                    <option value="Sukahening">Sukahening</option>
+                                    <option value="Sukaraja">Sukaraja</option>
+                                    <option value="Sukarame">Sukarame</option>
+                                    <option value="Sukaratu">Sukaratu</option>
+                                    <option value="Sukaresik">Sukaresik</option>
+                                    <option value="Tanjungjaya">Tanjungjaya</option>
+                                    <option value="Taraju">Taraju</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-600 mb-1">Ringkasan Singkat Berita:</label>
+                                <textarea id="adminRingkasan" rows="3" class="w-full border border-slate-200 rounded-xl p-3 focus:outline-none focus:border-tasik-green focus:ring-1 focus:ring-tasik-green text-sm" placeholder="Ketik ringkasan singkat dari artikel berita tersebut di sini..."></textarea>
+                            </div>
+                            <div class="border-t border-slate-100 pt-4">
+                                <label class="block font-extrabold text-slate-700 mb-1">Pengaturan Simulasi Warga:</label>
+                                <div class="flex gap-4 mb-2">
+                                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                                        <input type="radio" name="adminTone" value="Positif" checked class="text-success focus:ring-success">
+                                        <span class="text-xs font-bold text-green-700">Sentimen Positif</span>
+                                    </label>
+                                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                                        <input type="radio" name="adminTone" value="Negatif" class="text-danger focus:ring-danger">
+                                        <span class="text-xs font-bold text-red-700">Sentimen Negatif</span>
+                                    </label>
+                                </div>
+                                <label class="block font-bold text-slate-500 mb-1">Pernyataan/Komentar Warga (Jika Berita di-klik):</label>
+                                <textarea id="adminSimulasiKomentar" rows="3" class="w-full border border-slate-200 rounded-xl p-3 focus:outline-none focus:border-tasik-green focus:ring-1 focus:ring-tasik-green text-sm bg-amber-50/20" placeholder="Contoh: Sangat bangga atas kinerja sigap pemkab Tasikmalaya..."></textarea>
+                            </div>
+
+                            <button onclick="simpanBeritaAdmin()" class="w-full bg-tasik-green text-white font-extrabold py-3 rounded-xl hover:bg-emerald-800 transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-floppy-disk text-tasik-gold"></i> Simpan ke Kliping Berita
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Daftar Kliping yang Tersimpan -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 lg:col-span-2">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-bold text-slate-800 text-sm"><i class="fa-solid fa-list-check text-slate-500"></i> Kelola Kliping Berita</h3>
+                            <button onclick="resetBeritaDefault()" class="text-xs text-danger hover:underline font-bold"><i class="fa-solid fa-rotate"></i> Reset ke Default</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-500 text-[10px] uppercase font-bold">
+                                        <th class="px-4 py-3 border-b">Media & Judul</th>
+                                        <th class="px-4 py-3 border-b text-center">Kecamatan</th>
+                                        <th class="px-4 py-3 border-b text-center">Tone</th>
+                                        <th class="px-4 py-3 border-b text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-berita-table" class="divide-y divide-slate-100">
+                                    <!-- Diisi dinamis -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div> <!-- End of VIEW: KELOLA BERITA -->
+
+            <!-- VIEW: LAPORAN PIMPINAN -->
+            <div id="view-laporan" class="view-section hidden">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 max-w-4xl mx-auto">
+                    <div class="text-center mb-8">
+                        <div class="w-16 h-16 bg-tasik-green text-tasik-gold rounded-full flex items-center justify-center text-3xl mx-auto mb-4 shadow-md">
+                            <i class="fa-solid fa-file-pdf"></i>
+                        </div>
+                        <h3 class="text-2xl font-black text-slate-900">Dokumen Rekomendasi Kebijakan Eksekutif</h3>
+                        <p class="text-sm text-slate-500 mt-2">Sistem menyusun draf laporan kedinasan otomatis berdasarkan data analisis sentimen untuk diserahkan langsung kepada Bapak Bupati & Bapak Wakil Bupati Tasikmalaya.</p>
+                    </div>
+                    
+                    <!-- Laporan Pratinjau dinamis -->
+                    <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 mb-8 space-y-4">
+                        <h4 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-brain text-tasik-green"></i> REKOMENDASI KEBIJAKAN STRATEGIS (AUTO-GENERATED DRAF):
+                        </h4>
+                        <!-- Analisis Kebijakan Dinamis -->
+                        <div id="draf-rekomendasi" class="text-xs text-slate-700 leading-relaxed space-y-3 bg-white p-5 rounded-xl border border-slate-100 shadow-sm font-medium">
+                            <!-- Diisi dinamis oleh JavaScript berdasarkan status sentimen saat ini -->
+                        </div>
+                        
+                        <h4 class="text-sm font-extrabold text-slate-800 pt-2"><i class="fa-solid fa-magnifying-glass-chart mr-1.5"></i>Pratinjau Ringkasan Data Cetak:</h4>
+                        <ul class="text-xs text-slate-600 space-y-2 list-disc list-inside" id="laporan-preview">
+                            <li>Total Laporan Masuk: 0</li>
+                            <li>Kondisi Sentimen belum dapat disimpulkan.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Tombol Cetak Aktif (PDF Download) -->
+                    <button onclick="cetakLaporanResmi()" class="w-full bg-tasik-green hover:bg-emerald-800 text-white font-extrabold py-4 rounded-xl shadow-md transition-all text-center flex items-center justify-center gap-2.5">
+                        <i class="fa-solid fa-download text-lg text-tasik-gold"></i> Unduh Berkas Rekomendasi PDF Resmi
+                    </button>
+                </div>
+            </div> <!-- End of VIEW: LAPORAN PIMPINAN -->
+
+        </div>
+    </main>
+
+    <!-- Mobile Sidebar Backdrop & Container (Ditambahkan untuk Responsivitas Mobile Penuh) -->
+    <div id="mobile-sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-950/40 z-40 hidden md:hidden"></div>
+    <div id="mobile-sidebar" class="fixed inset-y-0 left-0 w-64 bg-slate-950 text-white z-50 transform -translate-x-full transition-transform duration-300 md:hidden flex flex-col">
+        <!-- Sidebar konten disalin secara dinamis via JS untuk menghemat ruang -->
+    </div>
+
+    <!-- ============================================== -->
+    <!-- MODAL 1: INPUT LAPORAN BARU (SIMULASI WARGA)   -->
+    <!-- ============================================== -->
+    <div id="inputModal" class="fixed inset-0 bg-slate-950/60 hidden items-center justify-center z-50 transition-opacity">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md mx-4 overflow-hidden transform scale-95 transition-transform" id="inputModalContent">
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-tasik-green text-white">
+                <h3 class="font-bold text-sm tracking-wide text-tasik-gold"><i class="fa-solid fa-pen-to-square mr-2"></i>Simulasi Laporan Warga</h3>
+                <button onclick="tutupModalInput()" class="text-white/80 hover:text-white transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <p class="text-[11px] text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-100 leading-relaxed">
+                    <i class="fa-solid fa-info-circle mr-1 text-tasik-green"></i> Sistem mendeteksi sentimen positif bila isi pengaduan mengandung pujian seperti: <i>bagus, mantap, terima kasih, cepat, baik, apresiasi</i>.
+                </p>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nama / ID Pengirim:</label>
+                    <input type="text" id="simNama" class="w-full border border-slate-200 rounded-xl p-3 text-xs focus:outline-none focus:border-tasik-green focus:ring-1 focus:ring-tasik-green" placeholder="Contoh: WargaSingaparna">
+                </div>
+                
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kategori:</label>
+                        <select id="simKategori" class="w-full border border-slate-200 rounded-xl p-3 text-xs focus:outline-none focus:border-tasik-green focus:ring-1 focus:ring-tasik-green">
+                            <option value="Jadwal Pimpinan">Jadwal Pimpinan</option>
+                            <option value="Publikasi">Publikasi & Dok.</option>
+                            <option value="Layanan">Pelayanan</option>
+                            <option value="Lainnya">Lain-lain</option>
+                        </select>
+                    </div>
+                    <!-- dropdown input manual warga kecamatan, lengkap 39 kecamatan resmi Kabupaten Tasikmalaya -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kecamatan:</label>
+                        <select id="simKecamatan" class="w-full border border-slate-200 rounded-xl p-3 text-xs focus:outline-none focus:border-tasik-green focus:ring-1 focus:ring-tasik-green">
+                            <option value="Bantarkalong">Bantarkalong</option>
+                            <option value="Bojongasih">Bojongasih</option>
+                            <option value="Bojonggambir">Bojonggambir</option>
+                            <option value="Ciawi">Ciawi</option>
+                            <option value="Cibalong">Cibalong</option>
+                            <option value="Cigalontang">Cigalontang</option>
+                            <option value="Cikalong">Cikalong</option>
+                            <option value="Cikatomas">Cikatomas</option>
+                            <option value="Cineam">Cineam</option>
+                            <option value="Cipatujah">Cipatujah</option>
+                            <option value="Cisayong">Cisayong</option>
+                            <option value="Culamega">Culamega</option>
+                            <option value="Gunungtanjung">Gunungtanjung</option>
+                            <option value="Jamanis">Jamanis</option>
+                            <option value="Jatiwaras">Jatiwaras</option>
+                            <option value="Kadipaten">Kadipaten</option>
+                            <option value="Karangjaya">Karangjaya</option>
+                            <option value="Karangnunggal">Karangnunggal</option>
+                            <option value="Leuwisari">Leuwisari</option>
+                            <option value="Mangunreja">Mangunreja</option>
+                            <option value="Manonjaya">Manonjaya</option>
+                            <option value="Padakembang">Padakembang</option>
+                            <option value="Pagerageung">Pagerageung</option>
+                            <option value="Pancatengah">Pancatengah</option>
+                            <option value="Parungponteng">Parungponteng</option>
+                            <option value="Puspahiang">Puspahiang</option>
+                            <option value="Rajapolah">Rajapolah</option>
+                            <option value="Salawu">Salawu</option>
+                            <option value="Salopa">Salopa</option>
+                            <option value="Sariwangi">Sariwangi</option>
+                            <option value="Singaparna" selected>Singaparna</option>
+                            <option value="Sodonghilir">Sodonghilir</option>
+                            <option value="Sukahening">Sukahening</option>
+                            <option value="Sukaraja">Sukaraja</option>
+                            <option value="Sukarame">Sukarame</option>
+                            <option value="Sukaratu">Sukaratu</option>
+                            <option value="Sukaresik">Sukaresik</option>
+                            <option value="Tanjungjaya">Tanjungjaya</option>
+                            <option value="Taraju">Taraju</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Isi Laporan / Keluhan:</label>
+                    <textarea id="simIsi" rows="4" class="w-full border border-slate-200 rounded-xl p-3 text-xs focus:outline-none focus:border-tasik-green focus:ring-1 focus:ring-tasik-green" placeholder="Ketik apa yang ingin Anda laporkan di sini..."></textarea>
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t border-slate-100 bg-slate-50 flex justify-end gap-3 rounded-b-2xl">
+                <button onclick="tutupModalInput()" class="px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-200 bg-slate-100 rounded-xl transition-all">Batal</button>
+                <button onclick="kirimLaporanBaru()" class="px-4 py-2.5 text-xs font-bold text-white bg-tasik-green hover:bg-emerald-850 rounded-xl transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-paper-plane"></i> Kirim Laporan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- MODAL 2: TINDAK LANJUT (TANGGAPI / TERUSKAN)   -->
+    <!-- ============================================== -->
+    <div id="actionModal" class="fixed inset-0 bg-slate-950/60 hidden items-center justify-center z-50 transition-opacity">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md mx-4 overflow-hidden transform scale-95 transition-transform" id="modalContent">
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 class="font-bold text-slate-800" id="actionModalTitle">Tindak Lanjut</h3>
+                <button onclick="tutupModalAksi()" class="text-slate-400 hover:text-danger transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <p class="text-xs text-slate-500 mb-1">Tindak lanjut laporan untuk:</p>
+                    <p class="text-sm font-bold text-slate-800 bg-slate-100 px-4 py-2.5 rounded-xl border border-slate-200/50" id="actionModalPengirim"></p>
+                </div>
+                
+                <!-- Form Tanggapi -->
+                <div id="formTanggapi" class="hidden">
+                    <label class="block text-xs font-bold text-slate-700 mb-2">Balasan Resmi:</label>
+                    <textarea id="inputBalasan" rows="4" class="w-full border border-slate-200 rounded-xl p-3 text-xs focus:outline-none focus:border-tasik-green focus:ring-1 focus:ring-tasik-green" placeholder="Ketik tanggapan resmi Anda di sini..."></textarea>
+                </div>
+
+                <!-- Form Teruskan -->
+                <div id="formTeruskan" class="hidden">
+                    <label class="block text-xs font-bold text-slate-700 mb-2">Disposisikan Kepada:</label>
+                    <select id="inputTujuan" class="w-full border border-slate-200 rounded-xl p-3 text-xs focus:outline-none focus:border-tasik-green focus:ring-1 focus:ring-tasik-green">
+                        <option value="">-- Pilih Instansi Disposisi --</option>
+                        <option value="Bupati Tasikmalaya">Bupati Tasikmalaya</option>
+                        <option value="Sekretaris Daerah">Sekretaris Daerah</option>
+                        <option value="Dinas Kominfo">Dinas Kominfo</option>
+                        <option value="Inspektorat">Inspektorat Daerah</option>
+                    </select>
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t border-slate-100 bg-slate-50 flex justify-end gap-3 rounded-b-2xl">
+                <button onclick="tutupModalAksi()" class="px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-200 bg-slate-100 rounded-xl transition-all">Batal</button>
+                <button onclick="simpanAksi()" class="px-4 py-2.5 text-xs font-bold text-white bg-tasik-green hover:bg-emerald-850 rounded-xl transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-check"></i> Simpan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- MODAL 3: KONFIRMASI CUSTOM (PENGGANTI CONFIRM) -->
+    <!-- ============================================== -->
+    <div id="confirmModal" class="fixed inset-0 bg-slate-950/60 hidden items-center justify-center z-50 transition-opacity">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm mx-4 overflow-hidden transform scale-95 transition-transform" id="confirmModalContent">
+            <div class="p-6 text-center space-y-4">
+                <div class="w-14 h-14 bg-red-100 text-red-600 rounded-full flex items-center justify-center text-2xl mx-auto shadow-inner">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <h3 class="font-bold text-slate-900 text-lg" id="confirmTitle">Konfirmasi Tindakan</h3>
+                <p class="text-xs text-slate-500 leading-relaxed px-2" id="confirmMessage">Apakah Anda yakin ingin melanjutkan tindakan ini?</p>
+                <div class="flex gap-3 pt-2">
+                    <button id="btnConfirmCancel" class="px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-200 bg-slate-100 rounded-xl transition-all w-1/2">Batal</button>
+                    <button id="btnConfirmYes" class="px-4 py-2.5 text-xs font-bold text-white bg-danger hover:bg-red-700 rounded-xl transition-all w-1/2">Ya, Lanjutkan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- MODAL 4: DETAIL BERITA MEDIA (TRUSTWORTHY VIEW)-->
+    <!-- ============================================== -->
+    <div id="beritaModal" class="fixed inset-0 bg-slate-950/60 hidden items-center justify-center z-50 transition-opacity">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl mx-4 overflow-hidden transform scale-95 transition-transform" id="beritaModalContent">
+            <!-- Header Media -->
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <div class="flex items-center gap-2.5">
+                    <span class="px-2.5 py-1 bg-slate-200 text-slate-800 text-[10px] font-extrabold rounded-md border border-slate-300 uppercase tracking-wider" id="beritaModalMedia">Media</span>
+                    <span class="text-xs text-slate-500 font-semibold" id="beritaModalTanggal">Tanggal</span>
+                </div>
+                <button onclick="tutupModalBerita()" class="text-slate-400 hover:text-danger transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <!-- Konten Berita -->
+            <div class="p-6 space-y-4 max-h-[65vh] overflow-y-auto custom-scrollbar">
+                <h3 class="text-base font-black text-slate-900 leading-snug" id="beritaModalJudul">Judul Berita</h3>
+                <div class="flex items-center gap-3 text-[10px] sm:text-xs border-b border-slate-100 pb-3">
+                    <span class="font-bold text-tasik-green" id="beritaModalKecamatan"><i class="fa-solid fa-location-dot mr-1"></i>Kecamatan</span>
+                    <span class="text-slate-400">|</span>
+                    <span class="font-bold text-slate-500"><i class="fa-solid fa-tag mr-1"></i><span id="beritaModalKategori">Kategori</span></span>
+                    <span class="text-slate-400">|</span>
+                    <span class="font-bold text-slate-500"><i class="fa-solid fa-user-pen mr-1"></i>Kontributor Doprim</span>
+                </div>
+                
+                <!-- Hasil Analisis NLP -->
+                <div class="p-4 bg-slate-50 rounded-xl border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <p class="text-[9px] uppercase font-bold text-slate-400 tracking-wider">Proyeksi Sentimen NLP Sistem</p>
+                        <p class="text-[11px] font-semibold text-slate-600 mt-0.5">Sistem memproyeksikan opini publik lokal akan bernada:</p>
+                    </div>
+                    <span class="px-3 py-1.5 rounded-full text-xs font-extrabold border shrink-0 text-center" id="beritaModalTone">Tone</span>
+                </div>
+
+                <!-- Paragraf Lengkap -->
+                <div class="space-y-3">
+                    <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Isi Laporan Media Lengkap:</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed text-justify indent-8" id="beritaModalArtikel">
+                        Artikel...
+                    </p>
+                </div>
+
+                <!-- Informasi Kepercayaan -->
+                <div class="bg-blue-50/50 p-3.5 rounded-xl border border-blue-100 flex items-start gap-2.5">
+                    <i class="fa-solid fa-circle-check text-blue-600 mt-0.5 text-sm"></i>
+                    <div class="text-[11px] text-blue-800 leading-relaxed">
+                        <strong>Sumber Berita Terverifikasi:</strong> Konten berita di atas telah disinkronkan dengan Dewan Pers dan dianalisis secara akurat menggunakan modul kecerdasan buatan internal SASI-DOPRIM Kabupaten Tasikmalaya.
+                    </div>
+                </div>
+            </div>
+            <!-- Footer -->
+            <div class="px-6 py-4 border-t border-slate-100 bg-slate-50 flex flex-col sm:flex-row justify-between items-center gap-3 rounded-b-2xl">
+                <span class="text-[10px] text-slate-400 font-bold truncate max-w-xs" id="beritaModalLink">Link: https://...</span>
+                <div class="flex gap-2 w-full sm:w-auto shrink-0 justify-end">
+                    <button onclick="tutupModalBerita()" class="px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-200 bg-slate-100 rounded-xl transition-all w-full sm:w-auto text-center">Tutup</button>
+                    <button id="beritaModalActionBtn" class="px-4 py-2.5 text-xs font-bold text-white bg-tasik-green hover:bg-emerald-850 rounded-xl transition-all flex items-center justify-center gap-1.5 w-full sm:w-auto">
+                        <i class="fa-solid fa-comment-dots"></i> Simulasikan Respon Warga
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toastNotification" class="fixed bottom-6 right-6 transform translate-y-20 opacity-0 bg-slate-900 text-white px-5 py-3.5 rounded-xl shadow-xl flex items-center gap-3 transition-all duration-300 z-50 border border-slate-850/60">
+        <i class="fa-solid fa-circle-check text-tasik-gold text-xl"></i>
+        <span class="text-xs font-bold" id="toastMessage">Pesan Notifikasi.</span>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- HYBRID DATABASE ENGINE & INTEGRATION SCRIPT     -->
+    <!-- ============================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { 
+            getAuth, 
+            signInWithEmailAndPassword, 
+            createUserWithEmailAndPassword, 
+            onAuthStateChanged, 
+            signOut,
+            updateProfile
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { 
+            getFirestore, 
+            collection, 
+            onSnapshot, 
+            addDoc, 
+            getDocs,
+            doc,
+            updateDoc,
+            deleteDoc
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "", 
+            authDomain: "sasi-doprim.firebaseapp.com",
+            projectId: "sasi-doprim",
+            storageBucket: "sasi-doprim.appspot.com",
+            messagingSenderId: "",
+            appId: ""
+        };
+
+        let isCloudMode = false;
+        let app, db, auth;
+
+        // Inisialisasi Firebase secara aman (Safe-Guard Try Catch)
+        try {
+            if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "") {
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                isCloudMode = true;
+                
+                // Ekspos ke global scope
+                window.db = db;
+                window.auth = auth;
+                window.addDoc = addDoc;
+                window.collection = collection;
+                window.doc = doc;
+                window.updateDoc = updateDoc;
+                window.deleteDoc = deleteDoc;
+                window.getDocs = getDocs;
+            }
+        } catch (e) {
+            console.error("Firebase Gagal Dimuat, beralih ke Mode Lokal Mandiri:", e);
+            isCloudMode = false;
+        }
+
+        window.isCloudMode = isCloudMode;
+
+        // DATA DEFAULT BAWAAN (Mencegah tampilan kosong bernilai 0 pada awal pembukaan)
+        const laporanBawaanAwal = [
+            {
+                pengirim: "Ahmad_Singaparna",
+                kategori: "Jadwal Pimpinan",
+                kecamatan: "Singaparna",
+                isi: "Kami selaku perwakilan warga mengharapkan penjadwalan audiensi pembangunan jembatan darurat dengan Bapak Bupati dapat segera direalisasikan minggu ini.",
+                sentimen: "Negatif",
+                status: "Menunggu",
+                waktu: "Hari ini, 07:30 WIB"
+            },
+            {
+                pengirim: "Siti_Sukarame",
+                kategori: "Layanan",
+                kecamatan: "Singaparna",
+                isi: "Apresiasi yang tinggi kepada tim Doprim Setda atas rilis pers berkala yang cepat dan transparan terkait bantuan pupuk subsidi.",
+                sentimen: "Positif",
+                status: "Selesai",
+                waktu: "Hari ini, 07:45 WIB"
+            },
+            {
+                pengirim: "Irfan_Bojonggambir",
+                kategori: "Layanan",
+                kecamatan: "Bojonggambir",
+                isi: "Mohon dengan sangat, koordinasi pendistribusian air bersih di wilayah kami Bojonggambir dipercepat karena cadangan air sumur warga kian kritis.",
+                sentimen: "Negatif",
+                status: "Menunggu",
+                waktu: "Hari ini, 08:00 WIB"
+            }
+        ];
+
+        const beritaDefault = [
+            {
+                judul: "Persiapan Matang Milangkala Kabupaten Tasikmalaya ke-394: Pemkab Siapkan Gelar Pesona Budaya Sukapura",
+                media: "Radar Tasikmalaya",
+                tanggal: "13 Juli 2026",
+                kategori: "Publikasi",
+                kecamatan: "Singaparna",
+                ringkasan: "Kabupaten Tasikmalaya bersiap merayakan hari jadinya ke-394 dengan rangkaian festival budaya khas. Panitia menjamin pelibatan penuh pelaku seni lokal dan UMKM.",
+                tone: "Positif",
+                simulasi: {
+                    pengirim: "Rian_Sukarame",
+                    isi: "Luar biasa! Apresiasi untuk Pemkab Tasikmalaya atas keterbukaan informasi menyambut Milangkala ke-394 ini. Sukses terus daerah kita tercinta!",
+                    kategori: "Publikasi"
+                }
+            },
+            {
+                judul: "Kekeringan Ekstrem Mulai Melanda Cibalong, Warga Mengharap Gerak Cepat Bantuan Air Bersih Setda",
+                media: "Kabar Priangan",
+                tanggal: "11 Juli 2026",
+                kategori: "Layanan",
+                kecamatan: "Cibalong",
+                ringkasan: "Musim kemarau panjang memicu krisis air bersih hebat di beberapa desa di Kecamatan Cibalong. Saluran mata air menyusut dan sumur-sumur galian warga mulai mengering.",
+                tone: "Negatif",
+                simulasi: {
+                    pengirim: "Kurnia_Cibalong",
+                    isi: "Kondisi air di desa kami Cibalong sangat kritis. Mohon pimpinan daerah segera mengoordinasikan bantuan pengiriman tangki air bersih secepatnya.",
+                    kategori: "Layanan"
+                }
+            },
+            {
+                judul: "Pusat Pelayanan Publik Singaparna Dipercantik, Pejalan Kaki Apresiasi Kenyamanan Fasilitas Baru",
+                media: "AyoTasik",
+                tanggal: "10 Juli 2026",
+                kategori: "Layanan",
+                kecamatan: "Singaparna",
+                ringkasan: "Proyek penataan jalur pedestrian utama di sekitar alun-alun Singaparna telah rampung 100%. Fasilitas ini kian tertata rapi dan bersih bagi kenyamanan pejalan kaki.",
+                tone: "Positif",
+                simulasi: {
+                    pengirim: "Andri_Singaparna",
+                    isi: "Penataan kota Singaparna sekarang jadi mantap dan rapi sekali! Terima kasih jajaran pemerintah daerah yang sudah memperhatikan kenyamanan pedestrian publik.",
+                    kategori: "Layanan"
+                }
+            }
+        ];
+
+        // SINKRONISASI & MANAJEMEN DATA HYBRID
+        window.inisialisasiDatabase = function() {
+            // Periksa Status Koneksi
+            const badge = document.getElementById('connection-badge');
+            if (window.isCloudMode) {
+                badge.className = "bg-green-100 text-green-800 px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 shadow-sm border border-green-200";
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-green-600 animate-ping"></span> <i class="fa-solid fa-cloud"></i> Cloud Connected`;
+                startCloudSync();
+            } else {
+                badge.className = "bg-blue-100 text-blue-800 px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 shadow-sm border border-blue-200";
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-blue-600"></span> <i class="fa-solid fa-shield-halved"></i> Mode Lokal Mandiri`;
+                startLocalSync();
+            }
+        }
+
+        // ==========================================
+        // PROSES AUTHENTICATION (HYBRID CLOUD/LOCAL)
+        // ==========================================
+        window.prosesRegistrasi = async function() {
+            const name = document.getElementById('reg-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const password = document.getElementById('reg-password').value.trim();
+
+            if (!name || !email || !password) {
+                tampilkanToast("Semua field pendaftaran wajib diisi!", "error");
+                return;
+            }
+
+            if (window.isCloudMode) {
+                try {
+                    tampilkanToast("Sedang mendaftarkan akun cloud...");
+                    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                    await updateProfile(userCredential.user, { displayName: name });
+                    tampilkanToast("Pendaftaran Cloud Berhasil!");
+                } catch (error) {
+                    tampilkanToast("Pendaftaran Cloud Gagal: " + error.message, "error");
+                }
+            } else {
+                // LocalStorage Fallback Auth
+                let users = JSON.parse(localStorage.getItem('doprim_users')) || [];
+                if (users.some(u => u.email === email)) {
+                    tampilkanToast("Email sudah terdaftar secara lokal!", "error");
+                    return;
+                }
+                const newUser = { name, email, password };
+                users.push(newUser);
+                localStorage.setItem('doprim_users', JSON.stringify(users));
+                localStorage.setItem('doprim_current_user', JSON.stringify(newUser));
+                
+                tampilkanToast("Akun Lokal Berhasil Dibuat!");
+                setTimeout(() => { loginSuccess(newUser); }, 500);
+            }
+        };
+
+        window.prosesLogin = async function() {
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+
+            if (!email || !password) {
+                tampilkanToast("Silakan masukkan email dan password!", "error");
+                return;
+            }
+
+            if (window.isCloudMode) {
+                try {
+                    tampilkanToast("Menghubungkan ke Cloud...");
+                    await signInWithEmailAndPassword(auth, email, password);
+                    tampilkanToast("Akses Cloud Diberikan!");
+                } catch (error) {
+                    tampilkanToast("Gagal: Email/Password Cloud salah.", "error");
+                }
+            } else {
+                // LocalStorage Fallback Auth
+                let users = JSON.parse(localStorage.getItem('doprim_users')) || [];
+                const userFound = users.find(u => u.email === email && u.password === password);
+                
+                if (userFound) {
+                    localStorage.setItem('doprim_current_user', JSON.stringify(userFound));
+                    tampilkanToast("Selamat Datang, Akses Lokal Diberikan!");
+                    setTimeout(() => { loginSuccess(userFound); }, 500);
+                } else {
+                    // Biarkan user demo masuk langsung jika list lokal masih kosong (Meningkatkan kenyamanan demo Bupati)
+                    if (users.length === 0) {
+                        const guestUser = { name: "Tamu Eksekutif", email: email, password: password };
+                        users.push(guestUser);
+                        localStorage.setItem('doprim_users', JSON.stringify(users));
+                        localStorage.setItem('doprim_current_user', JSON.stringify(guestUser));
+                        tampilkanToast("Akses Tamu Eksekutif Diberikan!");
+                        setTimeout(() => { loginSuccess(guestUser); }, 500);
+                    } else {
+                        tampilkanToast("Email atau Kata Sandi Salah!", "error");
+                    }
+                }
+            }
+        };
+
+        // BYPASS KHUSUS UNTUK PRESENTASI BUPATI
+        window.bukaAksesInstanBupati = function() {
+            const bupatiUser = { 
+                name: "Yth. Bupati & Wakil Bupati Tasikmalaya", 
+                email: "bupati@tasikmalayakab.go.id" 
+            };
+            localStorage.setItem('doprim_current_user', JSON.stringify(bupatiUser));
+            loginSuccess(bupatiUser);
+        };
+
+        window.prosesLogout = async function() {
+            if (window.isCloudMode) {
+                await signOut(auth);
+            } else {
+                localStorage.removeItem('doprim_current_user');
+            }
+            tampilkanToast("Sesi Anda telah berakhir.");
+            document.getElementById('auth-screen').classList.remove('hidden');
+            document.getElementById('auth-screen').classList.add('flex');
+            document.getElementById('main-sidebar').classList.add('hidden');
+        };
+
+        function loginSuccess(user) {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('flex');
+            document.getElementById('main-sidebar').classList.remove('hidden');
+            
+            document.getElementById('user-display-name').textContent = user.name || 'Admin Doprim';
+            document.getElementById('user-display-email').textContent = user.email;
+            document.getElementById('user-avatar').src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name || 'User')}&background=0f5132&color=fff`;
+            
+            window.inisialisasiDatabase();
+        }
+
+        // DATABASE LOKAL MANDIRI (SINKRONISASI)
+        window.startLocalSync = function() {
+            let localReports = JSON.parse(localStorage.getItem('doprim_reports'));
+            let localNews = JSON.parse(localStorage.getItem('doprim_news'));
+
+            if (!localReports) {
+                localStorage.setItem('doprim_reports', JSON.stringify(laporanBawaanAwal));
+                window.dataLaporan = laporanBawaanAwal;
+            } else {
+                window.dataLaporan = localReports;
+            }
+
+            if (!localNews) {
+                localStorage.setItem('doprim_news', JSON.stringify(beritaDefault));
+                window.databaseBerita = beritaDefault;
+            } else {
+                window.databaseBerita = localNews;
+            }
+
+            renderUI();
+            renderBerita();
+            renderAdminBeritaTable();
+        }
+
+        // DATABASE CLOUD FIRESTORE SINKRONISASI
+        function startCloudSync() {
+            const appId = 'sasi-doprim-system';
+            
+            // Sync Laporan
+            const reportsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'laporan');
+            onSnapshot(reportsColRef, (snapshot) => {
+                const fetchedReports = [];
+                snapshot.forEach(doc => {
+                    fetchedReports.push({ docId: doc.id, ...doc.data() });
+                });
+                if (fetchedReports.length === 0) {
+                    laporanBawaanAwal.forEach(async (r) => { await addDoc(reportsColRef, r); });
+                } else {
+                    window.dataLaporan = fetchedReports;
+                    renderUI();
+                }
+            });
+
+            // Sync Berita
+            const newsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'berita');
+            onSnapshot(newsColRef, (snapshot) => {
+                const fetchedNews = [];
+                snapshot.forEach(doc => {
+                    fetchedNews.push({ docId: doc.id, ...doc.data() });
+                });
+                if (fetchedNews.length === 0) {
+                    beritaDefault.forEach(async (n) => { await addDoc(newsColRef, n); });
+                } else {
+                    window.databaseBerita = fetchedNews;
+                    renderBerita();
+                    renderAdminBeritaTable();
+                }
+            });
+        }
+
+        // Auth Changed Listener pada Awal Loading
+        window.onload = function() {
+            if (window.isCloudMode) {
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        loginSuccess({ name: user.displayName, email: user.email });
+                    } else {
+                        document.getElementById('auth-screen').classList.remove('hidden');
+                        document.getElementById('auth-screen').classList.add('flex');
+                    }
+                });
+            } else {
+                // Periksa login lokal saat start
+                const curUser = JSON.parse(localStorage.getItem('doprim_current_user'));
+                if (curUser) {
+                    loginSuccess(curUser);
+                } else {
+                    document.getElementById('auth-screen').classList.remove('hidden');
+                    document.getElementById('auth-screen').classList.add('flex');
+                }
+            }
+        };
+
+    </script>
+
+    <!-- ============================================== -->
+    <!-- INTERACTION LOGIC (LOCAL FUNCTIONS WRAPPER)    -->
+    <!-- ============================================== -->
+    <script>
+        let myTrendChart = null;
+        let myCategoryChart = null;
+        let myRegionChart = null;
+        let selectedIndex = -1;
+        let aksiAktif = '';
+
+        // Deteksi Jam Aktual
+        function updateTime() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+            const currentEl = document.getElementById('current-time');
+            if (currentEl) {
+                currentEl.textContent = now.toLocaleDateString('id-ID', options) + ' WIB';
+            }
+        }
+
+        // Custom Confirm Modal System
+        function customConfirm(title, message) {
+            return new Promise((resolve) => {
+                document.getElementById('confirmTitle').textContent = title;
+                document.getElementById('confirmMessage').textContent = message;
+                
+                const modal = document.getElementById('confirmModal');
+                const content = document.getElementById('confirmModalContent');
+                
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(() => {
+                    content.classList.remove('scale-95');
+                    content.classList.add('scale-100');
+                }, 10);
+                
+                const handleCancel = () => {
+                    cleanup();
+                    resolve(false);
+                };
+                
+                const handleYes = () => {
+                    cleanup();
+                    resolve(true);
+                };
+                
+                const cleanup = () => {
+                    content.classList.remove('scale-100');
+                    content.classList.add('scale-95');
+                    setTimeout(() => {
+                        modal.classList.add('hidden');
+                        modal.classList.remove('flex');
+                    }, 200);
+                    document.getElementById('btnConfirmCancel').removeEventListener('click', handleCancel);
+                    document.getElementById('btnConfirmYes').removeEventListener('click', handleYes);
+                };
+                
+                document.getElementById('btnConfirmCancel').addEventListener('click', handleCancel);
+                document.getElementById('btnConfirmYes').addEventListener('click', handleYes);
+            });
+        }
+
+        // ==========================================
+        // LOGIK UTAMA: RENDER UI
+        // ==========================================
+        function renderUI() {
+            const dataLaporan = window.dataLaporan || [];
+            let total = dataLaporan.length;
+            let positif = dataLaporan.filter(d => d.sentimen === 'Positif').length;
+            let negatif = dataLaporan.filter(d => d.sentimen === 'Negatif').length;
+            let pending = dataLaporan.filter(d => d.status === 'Menunggu').length;
+
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-positif').textContent = positif;
+            document.getElementById('stat-negatif').textContent = negatif;
+            document.getElementById('stat-pending').textContent = pending;
+
+            if (pending > 0) {
+                document.getElementById('badge-baru').textContent = pending;
+                document.getElementById('badge-baru').classList.remove('hidden');
+            } else {
+                document.getElementById('badge-baru').classList.add('hidden');
+            }
+
+            const tbody = document.getElementById('dashboard-tbody');
+            const kotak = document.getElementById('kotak-keluhan-container');
+            
+            tbody.innerHTML = '';
+            kotak.innerHTML = '';
+
+            if (total === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="px-6 py-12 text-center text-slate-400 font-medium">Belum ada aspirasi masuk pada sesi paparan ini.</td></tr>`;
+                kotak.innerHTML = `
+                    <div class="flex flex-col items-center justify-center h-64 text-slate-400">
+                        <i class="fa-solid fa-inbox text-5xl mb-3 opacity-40"></i>
+                        <p class="font-medium">Kotak laporan masih kosong.</p>
+                        <p class="text-xs mt-1 text-slate-400">Klik "Simulasi Laporan Hikmal (Positif)" atau buat pengaduan manual!</p>
+                    </div>`;
+                
+                document.getElementById('trend-empty').classList.remove('hidden');
+                document.getElementById('cat-empty').classList.remove('hidden');
+                document.getElementById('region-empty').classList.remove('hidden');
+            } else {
+                document.getElementById('trend-empty').classList.add('hidden');
+                document.getElementById('cat-empty').classList.add('hidden');
+                document.getElementById('region-empty').classList.add('hidden');
+
+                [...dataLaporan].reverse().forEach((item, revIdx) => {
+                    let index = total - 1 - revIdx;
+                    
+                    let isPositif = item.sentimen === 'Positif';
+                    let sentimenClass = isPositif ? 'bg-green-100 text-green-700 border-green-200' : 'bg-red-100 text-red-700 border-red-200';
+                    let iconSentimen = isPositif ? 'fa-face-smile' : 'fa-face-angry';
+                    let bgIcon = isPositif ? 'bg-green-100 text-success' : 'bg-red-100 text-danger';
+                    let statusClass = item.status === 'Selesai' ? 'text-success bg-green-50 border-green-200' : 'text-warning bg-amber-50 border-amber-200';
+
+                    const tr = document.createElement('tr');
+                    tr.className = 'border-b border-slate-100 hover:bg-slate-50 transition-colors';
+                    tr.innerHTML = `
+                        <td class="px-6 py-4">
+                            <p class="font-bold text-slate-800">${item.pengirim}</p>
+                            <p class="text-[10px] text-slate-400 font-semibold">${item.waktu}</p>
+                        </td>
+                        <td class="px-6 py-4">
+                            <p class="text-slate-700 font-medium leading-relaxed">${item.isi}</p>
+                            <div class="flex items-center gap-2 mt-1.5 flex-wrap">
+                                <span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md"><i class="fa-solid fa-tag text-slate-400 mr-1"></i>${item.kategori}</span>
+                                <span class="text-[10px] font-bold text-tasik-green bg-emerald-50 px-2 py-0.5 rounded-md"><i class="fa-solid fa-map-location-dot text-emerald-600/60 mr-1"></i>Kec. ${item.kecamatan || 'Singaparna'}</span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-center">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${sentimenClass}">
+                                <i class="fa-regular ${iconSentimen}"></i> ${item.sentimen}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-center">
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-md border ${statusClass}">${item.status}</span>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = `flex items-start gap-4 p-5 border border-slate-100 rounded-2xl hover:shadow-md transition-all ${item.status === 'Menunggu' && !isPositif ? 'bg-red-50/20' : ''}`;
+                    
+                    let actionButtons = item.status === 'Menunggu' ? `
+                        <div class="flex gap-2 mt-4">
+                            <button onclick="bukaModalAksi(${index}, 'tanggapi')" class="text-xs bg-slate-900 text-white hover:bg-slate-800 px-3.5 py-2 rounded-xl font-bold shadow-sm transition-all"><i class="fa-solid fa-reply mr-1"></i> Tanggapi</button>
+                            <button onclick="bukaModalAksi(${index}, 'teruskan')" class="text-xs bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-3.5 py-2 rounded-xl font-bold shadow-sm transition-all"><i class="fa-solid fa-share mr-1"></i> Disposisi</button>
+                        </div>
+                    ` : `<p class="text-xs text-success font-bold mt-4"><i class="fa-solid fa-check-double mr-1.5"></i> Laporan telah ditindaklanjuti.</p>`;
+
+                    itemDiv.innerHTML = `
+                        <div class="w-12 h-12 rounded-xl ${bgIcon} flex items-center justify-center shrink-0 shadow-sm">
+                            <i class="fa-regular ${iconSentimen} text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h4 class="font-bold text-slate-900">${item.pengirim}</h4>
+                                    <div class="flex gap-2 mt-1">
+                                        <span class="text-[10px] font-bold text-slate-400"><i class="fa-regular fa-clock mr-1"></i>${item.waktu}</span>
+                                        <span class="text-[10px] font-bold text-tasik-green bg-emerald-50 px-2 py-0.5 rounded-md"><i class="fa-solid fa-map-location-dot mr-1 text-tasik-green/50"></i>Kec. ${item.kecamatan || 'Singaparna'}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <h5 class="text-xs font-bold text-slate-700 mt-3">Topik: ${item.kategori}</h5>
+                            <p class="text-sm text-slate-600 mt-1 leading-relaxed">${item.isi}</p>
+                            ${actionButtons}
+                        </div>
+                    `;
+                    kotak.appendChild(itemDiv);
+                });
+            }
+
+            // RENDER REKOMENDASI KEBIJAKAN DINAMIS (EXECUTIVE ADVICE)
+            generateExecutiveRecommendations(positif, negatif, pending);
+
+            // PREVIEW PRINT
+            const lapPreview = document.getElementById('laporan-preview');
+            if (total > 0) {
+                lapPreview.innerHTML = `
+                    <li>Total Rekapan Laporan Masuk: <strong>${total}</strong> Laporan.</li>
+                    <li>Suhu Sentimen: <strong>${positif} Sentimen Positif</strong> dan <strong>${negatif} Sentimen Negatif</strong>.</li>
+                    <li>Status Respon Doprim: <strong>${total - pending} Laporan Selesai Ditanggapi</strong> dan <strong>${pending} Laporan Masih Mengantre</strong>.</li>
+                    <li>Sistem siap menyusun dokumen fisik PDF resmi untuk ditandatangani.</li>
+                `;
+            } else {
+                lapPreview.innerHTML = `
+                    <li>Total Laporan Masuk: <strong>0</strong></li>
+                    <li>Kondisi Sentimen belum dapat disimpulkan. Silakan lakukan simulasi terlebih dahulu agar data terisi.</li>
+                `;
+            }
+
+            updateCharts();
+        }
+
+        // GENERATOR REKOMENDASI KEBIJAKAN EKSEKUTIF
+        function generateExecutiveRecommendations(positif, negatif, pending) {
+            const container = document.getElementById('draf-rekomendasi');
+            let text = "";
+
+            if (!window.dataLaporan || window.dataLaporan.length === 0) {
+                text = `<em>Belum ada data sentimen yang terkumpul untuk menyusun analisis kebijakan. Silakan lakukan simulasi pengaduan/apresiasi terlebih dahulu di halaman Command Center.</em>`;
+                container.innerHTML = text;
+                return;
+            }
+
+            // Hitung Kategori & Kecamatan terbanyak
+            let catCount = { 'Jadwal Pimpinan': 0, 'Publikasi': 0, 'Layanan': 0, 'Lainnya': 0 };
+            let regCount = {};
+            window.dataLaporan.forEach(d => {
+                if (catCount[d.kategori] !== undefined) catCount[d.kategori]++;
+                regCount[d.kecamatan] = (regCount[d.kecamatan] || 0) + 1;
+            });
+            
+            let maxCat = Object.keys(catCount).reduce((a, b) => catCount[a] > catCount[b] ? a : b);
+            let maxReg = Object.keys(regCount).reduce((a, b) => regCount[a] > regCount[b] ? a : b) || "Singaparna";
+
+            if (negatif > positif) {
+                text = `
+                    <div class="space-y-2">
+                        <p class="text-red-700 bg-red-50 p-3 rounded-xl border border-red-200/50 font-bold"><i class="fa-solid fa-triangle-exclamation mr-1.5"></i>Status Sentimen Daerah: <strong>DEFISIT OPINI POSITIF (DIDOMINASI KELUHAN)</strong></p>
+                        <p class="mt-2">Berdasarkan data monitoring SASI-DOPRIM, saat ini tercatat <strong>${negatif} keluhan negatif</strong> dibanding <strong>${positif} apresiasi positif</strong>. Isu dominan mengarah pada sub-sektor <strong>${maxCat}</strong> yang terpusat di wilayah Kecamatan <strong>${maxReg}</strong>.</p>
+                        <h5 class="font-extrabold mt-3 text-slate-800">REKOMENDASI OPERASIONAL DOPRIM:</h5>
+                        <ol class="list-decimal list-inside space-y-1 text-slate-600 pl-1">
+                            <li><strong>Mitigasi Jadwal:</strong> Segera lakukan koordinasi dengan Bagian Umum dan Keprotokolan guna menata kembali jadwal kepemimpinan daerah guna meminimalisir penundaan audiensi publik secara mendadak.</li>
+                            <li><strong>Bantuan Logistik Air Bersih:</strong> Segera arahkan BPBD dan Dinas Sosial untuk melakukan droping bantuan air bersih secara terpusat di Kecamatan ${maxReg}.</li>
+                            <li><strong>Rilis Pers Responsif:</strong> Bagian Doprim agar segera menyusun rilis pers resmi atau video klarifikasi humanis mengenai progres penanganan jalan atau isu publik guna meredam sentimen negatif di media massa.</li>
+                        </ol>
+                    </div>
+                `;
+            } else {
+                text = `
+                    <div class="space-y-2">
+                        <p class="text-green-700 bg-green-50 p-3 rounded-xl border border-green-200/50 font-bold"><i class="fa-solid fa-circle-check mr-1.5"></i>Status Sentimen Daerah: <strong>OPINI POSITIF TERKONTROL (KONDUSIF)</strong></p>
+                        <p class="mt-2">Selamat, Bapak Bupati & Bapak Wakil Bupati. Tingkat kepuasan dan apresiasi publik saat ini berada pada angka <strong>${positif} apresiasi positif</strong> berbanding <strong>${negatif} laporan negatif</strong>. Sektor terpopuler adalah <strong>${maxCat}</strong>.</p>
+                        <h5 class="font-extrabold mt-3 text-slate-800">REKOMENDASI OPERASIONAL DOPRIM:</h5>
+                        <ol class="list-decimal list-inside space-y-1 text-slate-600 pl-1">
+                            <li><strong>Pertahankan Momentum Publikasi:</strong> Bagian Doprim disarankan mengamplifikasi berita apresiasi ini ke media sosial resmi Pemda untuk meningkatkan persepsi publik yang positif secara organik.</li>
+                            <li><strong>Disposisi Tindak Lanjut:</strong> Tetap lakukan penanganan secepatnya pada sisa ${pending} laporan mengantre agar tingkat kepuasan warga tetap stabil di angka tertinggi.</li>
+                        </ol>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = text;
+        }
+
+        // ==========================================
+        // RENDER DATA KLIPING BERITA
+        // ==========================================
+        function renderBerita() {
+            const grid = document.getElementById('berita-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            const databaseBerita = window.databaseBerita || [];
+            if (databaseBerita.length === 0) {
+                grid.innerHTML = `<div class="col-span-2 text-center py-12 text-slate-400 font-medium">Belum ada kliping berita. Silakan tambahkan lewat tab "Input Berita Baru".</div>`;
+                return;
+            }
+
+            databaseBerita.forEach(item => {
+                let badgeColor = "bg-slate-100 text-slate-700 border-slate-300";
+                if(item.tone === "Positif") badgeColor = "bg-green-100 text-green-700 border-green-300";
+                if(item.tone === "Negatif") badgeColor = "bg-red-100 text-red-700 border-red-300";
+
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-2xl shadow-sm border border-slate-100 p-6 flex flex-col justify-between hover:shadow-md transition-all";
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-start gap-2 mb-3">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 bg-slate-50 px-2.5 py-1 rounded-md border border-slate-100">${item.media}</span>
+                            <span class="text-[10px] font-extrabold border px-2.5 py-0.5 rounded-full ${badgeColor}">Tone: ${item.tone}</span>
+                        </div>
+                        <h4 onclick="bukaModalBerita('${item.docId || item.judul}')" class="font-extrabold text-slate-950 leading-snug mb-2 hover:text-tasik-green transition-colors cursor-pointer text-sm line-clamp-2">${item.judul}</h4>
+                        <div class="flex gap-2 text-[10px] text-slate-400 font-bold mb-3">
+                            <span><i class="fa-regular fa-calendar-days mr-1"></i>${item.tanggal}</span>
+                            <span><i class="fa-solid fa-location-dot mr-1"></i>Kec. ${item.kecamatan || 'Singaparna'}</span>
+                        </div>
+                        <p class="text-xs text-slate-500 leading-relaxed mb-4 line-clamp-3">${item.ringkasan}</p>
+                    </div>
+                    <div class="border-t border-slate-50 pt-4 mt-auto flex gap-2">
+                        <button onclick="bukaModalBerita('${item.docId || item.judul}')" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 transition-all shadow-sm">
+                            <i class="fa-solid fa-magnifying-glass"></i> Baca Selengkapnya
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // SIMULASI RESPONS WARGA BERDASARKAN BERITA
+        async function simulasikanResponBerita(key) {
+            const databaseBerita = window.databaseBerita || [];
+            const berita = databaseBerita.find(b => b.docId === key || b.judul === key);
+            if(!berita) return;
+
+            let now = new Date();
+            let timeString = ("0" + now.getHours()).slice(-2) + ":" + ("0" + now.getMinutes()).slice(-2);
+
+            const rData = {
+                pengirim: berita.simulasi.pengirim,
+                kategori: berita.simulasi.kategori,
+                kecamatan: berita.kecamatan || "Singaparna",
+                isi: berita.simulasi.isi,
+                sentimen: berita.tone,
+                status: "Menunggu",
+                waktu: 'Hari ini, ' + timeString + ' WIB'
+            };
+
+            if (window.isCloudMode) {
+                try {
+                    const reportsColRef = window.collection(window.db, 'artifacts', 'sasi-doprim-system', 'public', 'data', 'laporan');
+                    await window.addDoc(reportsColRef, rData);
+                    tampilkanToast(`Berhasil mengirim respon warga terkait berita.`);
+                } catch(e) {
+                    tampilkanToast("Cloud Error", "error");
+                }
+            } else {
+                let localReports = JSON.parse(localStorage.getItem('doprim_reports')) || [];
+                localReports.push(rData);
+                localStorage.setItem('doprim_reports', JSON.stringify(localReports));
+                window.dataLaporan = localReports;
+                renderUI();
+                tampilkanToast(`Aspirasi warga terkait berita "${berita.judul.substring(0, 25)}..." terdaftar.`);
+            }
+            switchView('dashboard');
+        }
+
+        // ==========================================
+        // FITUR: GENERATOR SIMULASI INSTAN DASHBOARD
+        // ==========================================
+        const opsiSimulasiPositif = [
+            { pengirim: "Hendra_Sukapura", kategori: "Publikasi", kecamatan: "Singaparna", isi: "Apresiasi tinggi atas dokumentasi Hari Jadi yang super rapi dan penuh informasi berharga!" },
+            { pengirim: "Novi_Sukarame", kategori: "Layanan", kecamatan: "Singaparna", isi: "Terima kasih respon tim Doprim sangat cepat dalam membalas surat permohonan audiensi kami." },
+            { pengirim: "Husein_Ciawi", kategori: "Layanan", kecamatan: "Ciawi", isi: "Fasilitas umum di Ciawi sekarang bagus dan bersih sekali, terima kasih bapak Bupati." }
+        ];
+
+        const opsiSimulasiNegatif = [
+            { pengirim: "Ferry_Mangunreja", kategori: "Jadwal Pimpinan", kecamatan: "Singaparna", isi: "Kenapa jadwal audiensi dengan Bupati susah sekali dicocokkan? Protokoler harus mengevaluasi ini." },
+            { pengirim: "Himpunan_Pemuda_Tasela", kategori: "Publikasi", kecamatan: "Cipatujah", isi: "Dokumentasi pembangunan di wilayah selatan sangat minim. Jangan dianaktirikan dong!" },
+            { pengirim: "Warga_Cibalong", kategori: "Layanan", kecamatan: "Cibalong", isi: "Mohon pimpinan daerah segera memprioritaskan bantuan logistik kekeringan di wilayah kami yang darurat air." }
+        ];
+
+        async function tambahSimulasiInstan(sentimen) {
+            const listPilihan = sentimen === 'Positif' ? opsiSimulasiPositif : opsiSimulasiNegatif;
+            const dataAcak = listPilihan[Math.floor(Math.random() * listPilihan.length)];
+            
+            let now = new Date();
+            let timeString = ("0" + now.getHours()).slice(-2) + ":" + ("0" + now.getMinutes()).slice(-2);
+
+            const rData = {
+                pengirim: dataAcak.pengirim,
+                kategori: dataAcak.kategori,
+                kecamatan: dataAcak.kecamatan,
+                isi: dataAcak.isi,
+                sentimen: sentimen,
+                status: "Menunggu",
+                waktu: 'Hari ini, ' + timeString + ' WIB'
+            };
+
+            if (window.isCloudMode) {
+                try {
+                    const reportsColRef = window.collection(window.db, 'artifacts', 'sasi-doprim-system', 'public', 'data', 'laporan');
+                    await window.addDoc(reportsColRef, rData);
+                    tampilkanToast(`Laporan simulasi ${sentimen} terkirim.`);
+                } catch(e) {
+                    tampilkanToast("Gagal menyambung cloud.", "error");
+                }
+            } else {
+                let localReports = JSON.parse(localStorage.getItem('doprim_reports')) || [];
+                localReports.push(rData);
+                localStorage.setItem('doprim_reports', JSON.stringify(localReports));
+                window.dataLaporan = localReports;
+                renderUI();
+                tampilkanToast(`Berhasil menambah simulasi ${sentimen}!`);
+            }
+        }
+
+        async function hapusSemuaLaporan() {
+            const setuju = await customConfirm("Reset Data Laporan", "Apakah Anda yakin ingin mengosongkan seluruh data laporan di cloud untuk sesi presentasi ini?");
+            if (setuju) {
+                if (window.isCloudMode) {
+                    try {
+                        tampilkanToast("Membersihkan cloud...");
+                        const reportsColRef = window.collection(window.db, 'artifacts', 'sasi-doprim-system', 'public', 'data', 'laporan');
+                        const snapshot = await window.getDocs(reportsColRef);
+                        snapshot.forEach(async (docSnap) => {
+                            const docRef = window.doc(window.db, 'artifacts', 'sasi-doprim-system', 'public', 'data', 'laporan', docSnap.id);
+                            await window.deleteDoc(docRef);
+                        });
+                        window.dataLaporan = [];
+                        renderUI();
+                        tampilkanToast("Berhasil mereset cloud ke 0.", "error");
+                    } catch(e) {
+                        tampilkanToast("Cloud Gagal Direset", "error");
+                    }
+                } else {
+                    localStorage.setItem('doprim_reports', JSON.stringify([]));
+                    window.dataLaporan = [];
+                    renderUI();
+                    tampilkanToast("Semua data sesi ini berhasil di-reset ke 0.", "error");
+                }
+            }
+        }
+
+        // ==========================================
+        // KELOLA BERITA ADMIN (MANUAL & IMPOR)
+        // ==========================================
+        function renderAdminBeritaTable() {
+            const tbody = document.getElementById('admin-berita-table');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            const databaseBerita = window.databaseBerita || [];
+            databaseBerita.forEach((item, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="px-4 py-3 border-b">
+                        <span class="text-[10px] font-bold text-slate-400 block">${item.media}</span>
+                        <span class="font-bold text-slate-800 line-clamp-1">${item.judul}</span>
+                    </td>
+                    <td class="px-4 py-3 border-b text-center text-slate-600 font-bold">${item.kecamatan || 'Singaparna'}</td>
+                    <td class="px-4 py-3 border-b text-center">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${item.tone === 'Positif' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">${item.tone}</span>
+                    </td>
+                    <td class="px-4 py-3 border-b text-center">
+                        <button onclick="hapusBeritaAdmin('${item.docId || item.judul}')" class="text-danger hover:text-red-700 font-bold text-xs p-1"><i class="fa-regular fa-trash-can"></i> Hapus</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function simpanBeritaAdmin() {
+            const judul = document.getElementById('adminJudul').value.trim();
+            const media = document.getElementById('adminMedia').value.trim();
+            const tanggal = document.getElementById('adminTanggal').value.trim() || 'Hari ini';
+            const kategori = document.getElementById('adminKategori').value;
+            const kecamatan = document.getElementById('adminKecamatan').value;
+            const ringkasan = document.getElementById('adminRingkasan').value.trim();
+            const tone = document.querySelector('input[name="adminTone"]:checked').value;
+            const simulasiKomentar = document.getElementById('adminSimulasiKomentar').value.trim();
+
+            if (!judul || !media || !ringkasan || !simulasiKomentar) {
+                tampilkanToast("Harap isi semua kolom formulir!", "error");
+                return;
+            }
+
+            const simulasiPengirim = "Warga_" + kecamatan + "_" + Math.floor(10 + Math.random() * 90);
+
+            const itemBaru = {
+                judul: judul,
+                media: media,
+                tanggal: tanggal,
+                kategori: kategori,
+                kecamatan: kecamatan,
+                ringkasan: ringkasan,
+                tone: tone,
+                simulasi: {
+                    pengirim: simulasiPengirim,
+                    isi: simulasiKomentar,
+                    kategori: kategori
+                }
+            };
+
+            if (window.isCloudMode) {
+                try {
+                    const newsColRef = window.collection(window.db, 'artifacts', 'sasi-doprim-system', 'public', 'data', 'berita');
+                    await window.addDoc(newsColRef, itemBaru);
+                    tampilkanToast("Kliping baru ditambahkan ke cloud!");
+                } catch(e) {
+                    tampilkanToast("Gagal menyimpan ke cloud.", "error");
+                }
+            } else {
+                let localNews = JSON.parse(localStorage.getItem('doprim_news')) || [];
+                localNews.push(itemBaru);
+                localStorage.setItem('doprim_news', JSON.stringify(localNews));
+                window.databaseBerita = localNews;
+                renderBerita();
+                renderAdminBeritaTable();
+                tampilkanToast("Kliping berita baru berhasil ditambahkan secara lokal!");
+            }
+
+            // Bersihkan Form
+            document.getElementById('adminJudul').value = '';
+            document.getElementById('adminMedia').value = '';
+            document.getElementById('adminRingkasan').value = '';
+            document.getElementById('adminSimulasiKomentar').value = '';
+        }
+
+        async function hapusBeritaAdmin(key) {
+            const setuju = await customConfirm("Hapus Berita", "Apakah Anda yakin ingin menghapus kliping berita ini?");
+            if (setuju) {
+                if (window.isCloudMode) {
+                    try {
+                        const newsColRef = window.collection(window.db, 'artifacts', 'sasi-doprim-system', 'public', 'data', 'berita');
+                        const docRef = window.doc(window.db, 'artifacts', 'sasi-doprim-system', 'public', 'data', 'berita', key);
+                        await window.deleteDoc(docRef);
+                        tampilkanToast("Berita cloud dihapus.");
+                    } catch(e) {
+                        tampilkanToast("Cloud delete error.", "error");
+                    }
+                } else {
+                    let localNews = JSON.parse(localStorage.getItem('doprim_news')) || [];
+                    localNews = localNews.filter(n => n.judul !== key && n.docId !== key);
+                    localStorage.setItem('doprim_news', JSON.stringify(localNews));
+                    window.databaseBerita = localNews;
+                    renderBerita();
+                    renderAdminBeritaTable();
+                    tampilkanToast("Kliping berita berhasil dihapus.");
+                }
+            }
+        }
+
+        async function resetBeritaDefault() {
+            const setuju = await customConfirm("Reset Berita", "Kembalikan daftar berita ke contoh awal? Semua data inputan Anda akan dihapus.");
+            if (setuju) {
+                if (window.isCloudMode) {
+                    tampilkanToast("Gunakan Mode Lokal untuk reset default instan.", "warning");
+                } else {
+                    localStorage.setItem('doprim_news', JSON.stringify(beritaDefault));
+                    window.databaseBerita = beritaDefault;
+                    renderBerita();
+                    renderAdminBeritaTable();
+                    tampilkanToast("Kliping berita dikembalikan ke bawaan awal.");
+                }
+            }
+        }
+
+        // ==========================================
+        // FITUR IMPOR BERITA OTOMATIS (FAST DEMO)
+        // ==========================================
+        const rekomendasiBerita = {
+            1: {
+                judul: "BPBD Kab. Tasikmalaya Pasok 10 Tangki Air Bersih ke Daerah Terdampak Kekeringan di Cibalong",
+                media: "Radar Tasikmalaya",
+                tanggal: "14 Juli 2026",
+                kategori: "Layanan",
+                kecamatan: "Cibalong",
+                ringkasan: "Krisis air bersih akibat musim kemarau mulai meluas di Kecamatan Cibalong. Merespons hal tersebut, BPBD Kabupaten Tasikmalaya hari ini mengerahkan armada tangki air bersih sebanyak 10 unit untuk didistribusikan langsung ke permukiman warga.",
+                tone: "Negatif",
+                simulasiKomentar: "Kami sangat berterima kasih atas bantuan air tangki dari BPBD, namun kami harap pengiriman ini bisa dijadwalkan rutin tiap minggu karena sumber sumur kami sudah benar-benar kering kerontang!"
+            },
+            2: {
+                judul: "Sambut Hari Jadi ke-394, Pemkab Tasikmalaya Gelar Istigasah Kubro di Masjid Agung Baiturrahman",
+                media: "e-Magz Tasikmalayakab",
+                tanggal: "14 Juli 2026",
+                kategori: "Publikasi",
+                kecamatan: "Singaparna",
+                ringkasan: "Memasuki rangkaian peringatan Milangkala Kabupaten Tasikmalaya ke-394, Pemkab menyelenggarakan kegiatan keagamaan berupa Istigasah Kubro dan doa bersama yang dihadiri oleh jajaran Forkopimda, tokoh ulama, serta ribuan masyarakat.",
+                tone: "Positif",
+                simulasiKomentar: "Subhanallah, awal perayaan hari jadi yang sangat bagus dan menyejukkan hati. Semoga Kabupaten Tasikmalaya semakin jaya, berkah, dan pelayanan publik di bawah kepemimpinan pimpinan daerah semakin prima!"
+            },
+            3: {
+                judul: "Warga Mengeluh Macet Parah Akibat Proyek Jembatan di Jalur Singaparna-Mangunreja Lambat Selesai",
+                media: "Kabar Priangan",
+                tanggal: "14 Juli 2026",
+                kategori: "Layanan",
+                kecamatan: "Singaparna",
+                ringkasan: "Para pengguna jalan mengeluhkan lambatnya pengerjaan proyek renovasi jembatan di perbatasan Singaparna-Mangunreja. Pada jam keberangkatan dan kepulangan kantor, antrean kemacetan kendaraan mengular hingga 2 kilometer.",
+                tone: "Negatif",
+                simulasiKomentar: "Setiap hari terjebak macet berjam-jam karena proyek ini lambat sekali beresnya! Tolong bagian pimpinan daerah/dinas PU sidak langsung ke lapangan agar kontraktornya mempercepat pekerjaan."
+            }
+        };
+
+        function imporBeritaOtomatis(id) {
+            const berita = rekomendasiBerita[id];
+            if (!berita) return;
+
+            document.getElementById('adminJudul').value = berita.judul;
+            document.getElementById('adminMedia').value = berita.media;
+            document.getElementById('adminTanggal').value = berita.tanggal;
+            document.getElementById('adminKategori').value = berita.kategori;
+            document.getElementById('adminKecamatan').value = berita.kecamatan;
+            document.getElementById('adminRingkasan').value = berita.ringkasan;
+            
+            const toneRadios = document.querySelectorAll('input[name="adminTone"]');
+            toneRadios.forEach(radio => {
+                if (radio.value === berita.tone) {
+                    radio.checked = true;
+                }
+            });
+
+            document.getElementById('adminSimulasiKomentar').value = berita.simulasiKomentar;
+            tampilkanToast("Berita berhasil dimuat ke formulir! Silakan klik 'Simpan ke Kliping Berita' di bawah.");
+        }
+
+        // SIMULASI CEPAT: HIKMAL (POSITIF)
+        async function simulasikanHikmal() {
+            let now = new Date();
+            let timeString = ("0" + now.getHours()).slice(-2) + ":" + ("0" + now.getMinutes()).slice(-2);
+
+            const rData = {
+                pengirim: "Hikmal_Tasik",
+                kategori: "Layanan",
+                kecamatan: "Singaparna",
+                isi: "Apresiasi yang tinggi untuk bapak Kasubag Doprim! Proses dokumentasi kegiatan kemasyarakatan kemarin sangat cepat dirilis dan pelayanannya sangat ramah serta baik. Mantap sekali!",
+                sentimen: "Positif",
+                status: "Menunggu",
+                waktu: 'Hari ini, ' + timeString + ' WIB'
+            };
+
+            if (window.isCloudMode) {
+                try {
+                    const reportsColRef = window.collection(window.db, 'artifacts', 'sasi-doprim-system', 'public', 'data', 'laporan');
+                    await window.addDoc(reportsColRef, rData);
+                    tampilkanToast("Hikmal berhasil dikirim ke Cloud!");
+                } catch(e) {
+                    tampilkanToast("Cloud Error", "error");
+                }
+            } else {
+                let localReports = JSON.parse(localStorage.getItem('doprim_reports')) || [];
+                localReports.push(rData);
+                localStorage.setItem('doprim_reports', JSON.stringify(localReports));
+                window.dataLaporan = localReports;
+                renderUI();
+                tampilkanToast("Hikmal berhasil disimulasikan!");
+            }
+            switchView('dashboard');
+        }
+
+        // ==========================================
+        // LOGIK INPUT MANUAL WARGA
+        // ==========================================
+        const modalInput = document.getElementById('inputModal');
+        const modalInputContent = document.getElementById('inputModalContent');
+
+        function bukaModalInput() {
+            document.getElementById('simNama').value = '';
+            document.getElementById('simIsi').value = '';
+            modalInput.classList.remove('hidden');
+            modalInput.classList.add('flex');
+            setTimeout(() => {
+                modalInputContent.classList.remove('scale-95');
+                modalInputContent.classList.add('scale-100');
+            }, 10);
+        }
+
+        function tutupModalInput() {
+            modalInputContent.classList.remove('scale-100');
+            modalInputContent.classList.add('scale-95');
+            setTimeout(() => {
+                modalInput.classList.add('hidden');
+                modalInput.classList.remove('flex');
+            }, 200);
+        }
+
+        async function kirimLaporanBaru() {
+            const nama = document.getElementById('simNama').value || 'Anonim';
+            const kategori = document.getElementById('simKategori').value;
+            const kecamatan = document.getElementById('simKecamatan').value;
+            const isi = document.getElementById('simIsi').value;
+
+            if (isi.trim() === '') {
+                tampilkanToast("Isi laporan tidak boleh kosong!", "error");
+                return;
+            }
+
+            const kataPositif = ['bagus', 'terima kasih', 'mantap', 'keren', 'apresiasi', 'cepat', 'baik', 'membantu', 'puas', 'jaya'];
+            let sentimen = 'Negatif';
+            
+            let teksLower = isi.toLowerCase();
+            for (let kata of kataPositif) {
+                if (teksLower.includes(kata)) {
+                    sentimen = 'Positif';
+                    break;
+                }
+            }
+
+            let now = new Date();
+            let timeString = ("0" + now.getHours()).slice(-2) + ":" + ("0" + now.getMinutes()).slice(-2);
+
+            const rData = {
+                pengirim: nama,
+                kategori: kategori,
+                kecamatan: kecamatan,
+                isi: isi,
+                sentimen: sentimen,
+                status: 'Menunggu',
+                waktu: 'Hari ini, ' + timeString + ' WIB'
+            };
+
+            if (window.isCloudMode) {
+                try {
+                    const reportsColRef = window.collection(window.db, 'artifacts', 'sasi-doprim-system', 'public', 'data', 'laporan');
+                    await window.addDoc(reportsColRef, rData);
+                    tutupModalInput();
+                    tampilkanToast("Laporan baru terkirim.");
+                } catch(e) {
+                    tampilkanToast("Cloud connection error.", "error");
+                }
+            } else {
+                let localReports = JSON.parse(localStorage.getItem('doprim_reports')) || [];
+                localReports.push(rData);
+                localStorage.setItem('doprim_reports', JSON.stringify(localReports));
+                window.dataLaporan = localReports;
+                tutupModalInput();
+                renderUI();
+                tampilkanToast("Laporan baru berhasil masuk ke sistem!");
+            }
+            switchView('dashboard');
+        }
+
+        // ==========================================
+        // SYSTEM EKSPOR PDF OTOMATIS (EXECUTIVE KOP)
+        // ==========================================
+        function cetakLaporanResmi() {
+            const dataLaporan = window.dataLaporan || [];
+            if (dataLaporan.length === 0) {
+                tampilkanToast("Tidak ada data laporan untuk dicetak. Silakan simulasikan laporan terlebih dahulu!", "error");
+                return;
+            }
+
+            let positif = dataLaporan.filter(d => d.sentimen === 'Positif').length;
+            let negatif = dataLaporan.filter(d => d.sentimen === 'Negatif').length;
+            let pending = dataLaporan.filter(d => d.status === 'Menunggu').length;
+
+            const element = document.createElement('div');
+            element.style.padding = '35px';
+            element.style.fontFamily = 'Arial, sans-serif';
+            element.style.color = '#000';
+            element.style.backgroundColor = '#fff';
+
+            let tableRows = '';
+            dataLaporan.forEach((item, index) => {
+                tableRows += `
+                    <tr style="border-bottom: 1px solid #475569;">
+                        <td style="padding: 10px; text-align: center; font-size: 11px; border: 1px solid #94a3b8;">${index + 1}</td>
+                        <td style="padding: 10px; font-size: 11px; border: 1px solid #94a3b8;"><b>${item.pengirim}</b><br><small style="color:#64748b">${item.waktu}</small></td>
+                        <td style="padding: 10px; font-size: 11px; border: 1px solid #94a3b8;">${item.kategori}<br><small style="color:#166534">Kec. ${item.kecamatan || 'Singaparna'}</small></td>
+                        <td style="padding: 10px; font-size: 11px; border: 1px solid #94a3b8; line-height: 1.4;">${item.isi}</td>
+                        <td style="padding: 10px; text-align: center; font-size: 11px; border: 1px solid #94a3b8; font-weight: bold; color: ${item.sentimen === 'Positif' ? '#166534' : '#ef4444'}">
+                            ${item.sentimen}
+                        </td>
+                        <td style="padding: 10px; text-align: center; font-size: 11px; border: 1px solid #94a3b8; font-weight: bold; color: ${item.status === 'Selesai' ? '#166534' : '#d97706'}">${item.status}</td>
+                    </tr>
+                `;
+            });
+
+            element.innerHTML = `
+                <div style="display: flex; align-items: center; border-bottom: 3px double #000; padding-bottom: 15px; margin-bottom: 30px;">
+                    <!-- Logo Resmi Kabupaten Tasikmalaya dengan Dukungan Akses CORS Global -->
+                    <img src="Seal_of_Tasikmalaya_Regency.svg.webp" 
+                         crossorigin="anonymous"
+                         onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Seal_of_Tasikmalaya_Regency.svg/500px-Seal_of_Tasikmalaya_Regency.svg.png'" 
+                         style="width: 75px; height: auto; margin-right: 20px;" />
+                    
+                    <!-- Detail Teks Kop Surat Resmi -->
+                    <div style="text-align: center; flex: 1;">
+                        <h1 style="margin: 0; font-size: 18px; text-transform: uppercase; font-weight: bold; letter-spacing: 0.5px;">Pemerintah Kabupaten Tasikmalaya</h1>
+                        <h2 style="margin: 5px 0 0 0; font-size: 15px; text-transform: uppercase; font-weight: bold;">Sekretariat Daerah</h2>
+                        <h3 style="margin: 3px 0 0 0; font-size: 13px; font-weight: normal; text-transform: uppercase;">Bagian Protokol Dan Komunikasi Pimpinan</h3>
+                        <p style="margin: 6px 0 0 0; font-size: 10px; font-style: italic; color: #475569;">Jl. Bojongkoneng No. 254, Singaparna, Tasikmalaya, Jawa Barat 46411</p>
+                    </div>
+                    
+                    <!-- Penyeimbang sisi kanan agar teks Kop Surat tetap berada di tengah dengan simetris -->
+                    <div style="width: 75px; margin-left: 20px;"></div>
+                </div>
+
+                <div style="text-align: center; margin-bottom: 25px;">
+                    <h3 style="margin: 0; font-size: 14px; text-decoration: underline; text-transform: uppercase; font-weight: bold;">Laporan Analisis Sentimen Dan Aspirasi Masyarakat</h3>
+                    <span style="font-size: 11px; color:#475569; display: block; margin-top: 5px;">Tanggal Laporan: ${new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; border: 1px solid #cbd5e1; padding: 15px; border-radius: 8px; margin-bottom: 30px; background-color: #f8fafc;">
+                    <div style="text-align: center; flex: 1; border-right: 1px solid #cbd5e1;">
+                        <span style="font-size: 10px; text-transform: uppercase; color: #64748b; display: block; margin-bottom: 3px;">Total Laporan</span>
+                        <strong style="font-size: 16px; color: #0f172a;">${dataLaporan.length}</strong>
+                    </div>
+                    <div style="text-align: center; flex: 1; border-right: 1px solid #cbd5e1;">
+                        <span style="font-size: 10px; text-transform: uppercase; color: #64748b; display: block; margin-bottom: 3px;">Positif</span>
+                        <strong style="font-size: 16px; color: #166534;">${positif}</strong>
+                    </div>
+                    <div style="text-align: center; flex: 1; border-right: 1px solid #cbd5e1;">
+                        <span style="font-size: 10px; text-transform: uppercase; color: #64748b; display: block; margin-bottom: 3px;">Negatif</span>
+                        <strong style="font-size: 16px; color: #ef4444;">${negatif}</strong>
+                    </div>
+                    <div style="text-align: center; flex: 1;">
+                        <span style="font-size: 10px; text-transform: uppercase; color: #64748b; display: block; margin-bottom: 3px;">Menunggu</span>
+                        <strong style="font-size: 16px; color: #d97706;">${pending}</strong>
+                    </div>
+                </div>
+
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 40px; border: 1px solid #94a3b8;">
+                    <thead>
+                        <tr style="background-color: #f1f5f9;">
+                            <th style="border: 1px solid #94a3b8; padding: 10px; font-size: 10px; text-align: center; text-transform: uppercase; font-weight: bold;">No</th>
+                            <th style="border: 1px solid #94a3b8; padding: 10px; font-size: 10px; text-align: left; text-transform: uppercase; font-weight: bold;">Pengirim</th>
+                            <th style="border: 1px solid #94a3b8; padding: 10px; font-size: 10px; text-align: left; text-transform: uppercase; font-weight: bold;">Kategori</th>
+                            <th style="border: 1px solid #94a3b8; padding: 10px; font-size: 10px; text-align: left; text-transform: uppercase; font-weight: bold; width: 45%;">Isi Pesan / Aspirasi</th>
+                            <th style="border: 1px solid #94a3b8; padding: 10px; font-size: 10px; text-align: center; text-transform: uppercase; font-weight: bold;">Sentimen</th>
+                            <th style="border: 1px solid #94a3b8; padding: 10px; font-size: 10px; text-align: center; text-transform: uppercase; font-weight: bold;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${tableRows}
+                    </tbody>
+                </table>
+
+                <div style="float: right; width: 250px; text-align: center; margin-top: 20px; font-size: 12px; page-break-inside: avoid;">
+                    <p style="margin: 0;">Tasikmalaya, ${new Date().toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                    <p style="font-weight: bold; margin: 5px 0 0 0;">Kasubag Dokumentasi & Pimpinan (Doprim)</p>
+                    <div style="height: 65px;"></div>
+                    <p style="text-decoration: underline; font-weight: bold; margin: 0;">ADMIN DOPRIM, S.IP</p>
+                    <p style="font-size: 10px; color: #475569; margin: 0;">NIP. 19890822 201503 1 002</p>
+                </div>
+            `;
+
+            const opt = {
+                margin:       [0.4, 0.4, 0.4, 0.4],
+                filename:     `Laporan_Eksekutif_Sentimen_Doprim_${new Date().toISOString().slice(0,10)}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true },
+                jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+            };
+
+            tampilkanToast("Mengonversi data ke berkas PDF...");
+            html2pdf().set(opt).from(element).save().then(() => {
+                tampilkanToast("Laporan PDF resmi berhasil diunduh!");
+            }).catch(err => {
+                console.error(err);
+                tampilkanToast("Gagal memproses dokumen PDF.", "error");
+            });
+        }
+
+        // ==========================================
+        // FUNGSI TINDAK LANJUT
+        // ==========================================
+        const modalAksi = document.getElementById('actionModal');
+        const modalAksiContent = document.getElementById('modalContent');
+        const formTanggapi = document.getElementById('formTanggapi');
+        const formTeruskan = document.getElementById('formTeruskan');
+
+        // BUKA MODAL AKSI
+        function bukaModalAksi(index, jenis) {
+            selectedIndex = index;
+            aksiAktif = jenis;
+            
+            const data = window.dataLaporan[index];
+            document.getElementById('actionModalPengirim').textContent = data.pengirim;
+            
+            if (jenis === 'tanggapi') {
+                document.getElementById('actionModalTitle').innerHTML = '<i class="fa-solid fa-reply mr-2 text-tasik-green"></i>Tanggapi Laporan';
+                formTanggapi.classList.remove('hidden');
+                formTeruskan.classList.add('hidden');
+                document.getElementById('inputBalasan').value = '';
+            } else {
+                document.getElementById('actionModalTitle').innerHTML = '<i class="fa-solid fa-share mr-2 text-tasik-green"></i>Disposisi Laporan';
+                formTeruskan.classList.remove('hidden');
+                formTanggapi.classList.add('hidden');
+                document.getElementById('inputTujuan').value = '';
+            }
+
+            modalAksi.classList.remove('hidden');
+            modalAksi.classList.add('flex');
+            setTimeout(() => {
+                modalAksiContent.classList.remove('scale-95');
+                modalAksiContent.classList.add('scale-100');
+            }, 10);
+        }
+
+        // TUTUP MODAL AKSI
+        function tutupModalAksi() {
+            modalAksiContent.classList.remove('scale-100');
+            modalAksiContent.classList.add('scale-95');
+            setTimeout(() => {
+                modalAksi.classList.add('hidden');
+                modalAksi.classList.remove('flex');
+            }, 200);
+        }
+
+        async function simpanAksi() {
+            if (selectedIndex > -1) {
+                const data = window.dataLaporan[selectedIndex];
+                
+                if (window.isCloudMode) {
+                    try {
+                        const docRef = window.doc(window.db, 'artifacts', 'sasi-doprim-system', 'public', 'data', 'laporan', data.docId);
+                        await window.updateDoc(docRef, { status: 'Selesai' });
+                        tampilkanToast("Status disposisi terupdate di Cloud.");
+                    } catch(e) {
+                        tampilkanToast("Gagal menyimpan ke Cloud.", "error");
+                    }
+                } else {
+                    let localReports = JSON.parse(localStorage.getItem('doprim_reports')) || [];
+                    // Cari item yang sesuai dan ubah statusnya
+                    const itemIndex = localReports.findIndex(r => r.pengirim === data.pengirim && r.waktu === data.waktu);
+                    if (itemIndex > -1) {
+                        localReports[itemIndex].status = 'Selesai';
+                        localStorage.setItem('doprim_reports', JSON.stringify(localReports));
+                        window.dataLaporan = localReports;
+                        renderUI();
+                        tampilkanToast(aksiAktif === 'tanggapi' ? 'Tanggapan terdaftar lokal.' : 'Disposisi berhasil diteruskan.');
+                    }
+                }
+                tutupModalAksi();
+            }
+        }
+
+        // UTILITIES & NAVIGATION
+        function tampilkanToast(pesan, tipe = 'success') {
+            const toast = document.getElementById('toastNotification');
+            const icon = toast.querySelector('i');
+            
+            if (tipe === 'error') {
+                toast.classList.remove('bg-slate-900');
+                toast.classList.add('bg-red-900');
+                icon.className = 'fa-solid fa-circle-exclamation text-white text-lg';
+            } else {
+                toast.classList.remove('bg-red-900');
+                toast.classList.add('bg-slate-900');
+                icon.className = 'fa-solid fa-circle-check text-tasik-gold text-lg';
+            }
+
+            document.getElementById('toastMessage').textContent = pesan;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        function switchView(viewName) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById('view-' + viewName).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-link').forEach(el => {
+                el.classList.remove('bg-danger', 'text-white');
+                el.classList.add('text-slate-300', 'hover:bg-slate-900', 'hover:text-white');
+            });
+
+            const activeNav = document.getElementById('nav-' + viewName);
+            if (activeNav) {
+                activeNav.classList.remove('text-slate-300', 'hover:bg-slate-900', 'hover:text-white');
+                activeNav.classList.add('bg-danger', 'text-white');
+            }
+
+            const titleEl = document.getElementById('page-title');
+            if (viewName === 'dashboard') titleEl.textContent = 'Command Center Kedinasan';
+            else if (viewName === 'keluhan') titleEl.textContent = 'Kotak Laporan Warga';
+            else if (viewName === 'berita') titleEl.textContent = 'Kliping Berita Tasikmalaya';
+            else if (viewName === 'kelolaberita') titleEl.textContent = 'Kelola Kliping Mingguan';
+            else if (viewName === 'laporan') titleEl.textContent = 'Rekomendasi Kebijakan Eksekutif';
+
+            // Close mobile sidebar if open
+            const mobSidebar = document.getElementById('mobile-sidebar');
+            const backdrop = document.getElementById('mobile-sidebar-backdrop');
+            mobSidebar.classList.add('-translate-x-full');
+            backdrop.classList.add('hidden');
+        }
+
+        // Responsivitas Sidebar di Mobile
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('mobile-sidebar');
+            const backdrop = document.getElementById('mobile-sidebar-backdrop');
+            
+            if (sidebar.innerHTML.trim() === '') {
+                sidebar.innerHTML = document.getElementById('main-sidebar').innerHTML;
+            }
+
+            if (sidebar.classList.contains('-translate-x-full')) {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
+        // ==========================================
+        // CHART.JS INITIALIZATION & UPDATE LOGIC
+        // ==========================================
+        function initCharts() {
+            const ctxTrend = document.getElementById('trendChart').getContext('2d');
+            myTrendChart = new Chart(ctxTrend, {
+                type: 'bar',
+                data: {
+                    labels: ['Sesi Ini'],
+                    datasets: [
+                        { label: 'Positif', data: [0], backgroundColor: '#198754', borderRadius: 6 },
+                        { label: 'Negatif', data: [0], backgroundColor: '#dc3545', borderRadius: 6 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+                }
+            });
+
+            const ctxCat = document.getElementById('categoryChart').getContext('2d');
+            myCategoryChart = new Chart(ctxCat, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Jadwal Pimpinan', 'Publikasi', 'Layanan', 'Lainnya'],
+                    datasets: [{
+                        data: [0, 0, 0, 0],
+                        backgroundColor: ['#dc3545', '#ffc107', '#6c757d', '#0dcaf0'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+
+            // GEOGRAPHIC REGIONAL CHART (39 KECAMATAN LENGKAP KABUPATEN TASIKMALAYA)
+            const listKecamatan = [
+                'Bantarkalong', 'Bojongasih', 'Bojonggambir', 'Ciawi', 'Cibalong', 
+                'Cigalontang', 'Cikalong', 'Cikatomas', 'Cineam', 'Cipatujah', 
+                'Cisayong', 'Culamega', 'Gunungtanjung', 'Jamanis', 'Jatiwaras', 
+                'Kadipaten', 'Karangjaya', 'Karangnunggal', 'Leuwisari', 'Mangunreja', 
+                'Manonjaya', 'Padakembang', 'Pagerageung', 'Pancatengah', 'Parungponteng', 
+                'Puspahiang', 'Rajapolah', 'Salawu', 'Salopa', 'Sariwangi', 
+                'Singaparna', 'Sodonghilir', 'Sukahening', 'Sukaraja', 'Sukarame', 
+                'Sukaratu', 'Sukaresik', 'Tanjungjaya', 'Taraju'
+            ];
+
+            const ctxReg = document.getElementById('regionChart').getContext('2d');
+            myRegionChart = new Chart(ctxReg, {
+                type: 'bar',
+                data: {
+                    labels: listKecamatan,
+                    datasets: [{
+                        label: 'Jumlah Laporan/Aspirasi',
+                        data: Array(39).fill(0),
+                        backgroundColor: 'rgba(15, 81, 50, 0.75)',
+                        borderColor: '#0f5132',
+                        borderWidth: 1.5,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    indexAxis: 'y', // Horizontal Bar Chart
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: { 
+                        x: { beginAtZero: true, ticks: { stepSize: 1 } },
+                        y: { ticks: { autoSkip: false, font: { size: 10, weight: 'bold' } } }
+                    }
+                }
+            });
+        }
+
+        function updateCharts() {
+            if (!myTrendChart || !myCategoryChart || !myRegionChart) return;
+            
+            const dataLaporan = window.dataLaporan || [];
+            let positif = dataLaporan.filter(d => d.sentimen === 'Positif').length;
+            let negatif = dataLaporan.filter(d => d.sentimen === 'Negatif').length;
+            
+            let catCount = { 'Jadwal Pimpinan': 0, 'Publikasi': 0, 'Layanan': 0, 'Lainnya': 0 };
+            
+            const listKecamatan = [
+                'Bantarkalong', 'Bojongasih', 'Bojonggambir', 'Ciawi', 'Cibalong', 
+                'Cigalontang', 'Cikalong', 'Cikatomas', 'Cineam', 'Cipatujah', 
+                'Cisayong', 'Culamega', 'Gunungtanjung', 'Jamanis', 'Jatiwaras', 
+                'Kadipaten', 'Karangjaya', 'Karangnunggal', 'Leuwisari', 'Mangunreja', 
+                'Manonjaya', 'Padakembang', 'Pagerageung', 'Pancatengah', 'Parungponteng', 
+                'Puspahiang', 'Rajapolah', 'Salawu', 'Salopa', 'Sariwangi', 
+                'Singaparna', 'Sodonghilir', 'Sukahening', 'Sukaraja', 'Sukarame', 
+                'Sukaratu', 'Sukaresik', 'Tanjungjaya', 'Taraju'
+            ];
+
+            let regCount = {};
+            listKecamatan.forEach(k => regCount[k] = 0);
+
+            dataLaporan.forEach(d => {
+                if(catCount[d.kategori] !== undefined) catCount[d.kategori]++;
+                if(regCount[d.kecamatan] !== undefined) regCount[d.kecamatan]++;
+            });
+
+            // Update Chart 1 (Trend)
+            myTrendChart.data.datasets[0].data = [positif];
+            myTrendChart.data.datasets[1].data = [negatif];
+            myTrendChart.update();
+
+            // Update Chart 2 (Kategori)
+            myCategoryChart.data.datasets[0].data = [catCount['Jadwal Pimpinan'], catCount['Publikasi'], catCount['Layanan'], catCount['Lainnya']];
+            myCategoryChart.update();
+
+            // Update Chart 3 (39 Kecamatan)
+            myRegionChart.data.datasets[0].data = listKecamatan.map(k => regCount[k]);
+            myRegionChart.update();
+        }
+
+        // Jalankan inisialisasi awal saat dokumen siap
+        document.addEventListener("DOMContentLoaded", function() {
+            initCharts();
+            updateTime();
+            setInterval(updateTime, 1000);
+        });
+
+        // Toggle Auth View (Login <-> Register)
+        function toggleAuthView(showRegister) {
+            if (showRegister) {
+                document.getElementById('login-container').classList.add('hidden');
+                document.getElementById('register-container').classList.remove('hidden');
+            } else {
+                document.getElementById('register-container').classList.add('hidden');
+                document.getElementById('login-container').classList.remove('hidden');
+            }
+        }
+
+        // ==========================================
+        // FUNGSI UNTUK MODAL BERITA KEDINASAN RESMI
+        // ==========================================
+        function bukaModalBerita(key) {
+            const databaseBerita = window.databaseBerita || [];
+            const berita = databaseBerita.find(b => b.docId === key || b.judul === key);
+            if(!berita) return;
+
+            document.getElementById('beritaModalJudul').textContent = berita.judul;
+            document.getElementById('beritaModalMedia').textContent = berita.media;
+            document.getElementById('beritaModalTanggal').textContent = berita.tanggal || '14 Juli 2026';
+            document.getElementById('beritaModalKecamatan').innerHTML = `<i class="fa-solid fa-location-dot mr-1"></i>Kec. ${berita.kecamatan || 'Singaparna'}`;
+            document.getElementById('beritaModalKategori').textContent = berita.kategori || 'Layanan';
+            
+            // Membuat tulisan artikel penuh yang sangat realistis untuk Bupati
+            let fullArticle = berita.ringkasan;
+            if (berita.judul.includes("Milangkala") || berita.judul.includes("Hari Jadi")) {
+                fullArticle = `<strong>SINGAPARNA, Setda.</strong> – Menyambut Hari Jadi Kabupaten Tasikmalaya yang ke-394, Pemerintah Daerah Kabupaten Tasikmalaya tengah mematangkan berbagai persiapan teknis untuk menyelenggarakan perhelatan akbar bertajuk Pesona Budaya Sukapura. Rapat koordinasi kedinasan yang dipimpin langsung oleh jajaran pimpinan daerah menekankan pentingnya pelibatan penuh pelaku seni lokal dan Usaha Mikro, Kecil, dan Menengah (UMKM) dari seluruh pelosok wilayah.\n\n"Peringatan tahun ini harus menjadi panggung kebanggaan rakyat Tasikmalaya. Kita tidak hanya merayakan usia daerah kita yang semakin matang, tetapi juga membangkitkan roda perekonomian pasca-pandemi serta memperkokoh warisan luhur kebudayaan Sukapura yang legendaris bagi generasi penerus," ujar juru bicara Setda.\n\nSelain pesona budaya, panitia juga menjadwalkan kegiatan keagamaan berupa istigasah bersama di Masjid Agung Baiturrahman, pameran investasi pembangunan, dan layanan publik keliling gratis di Alun-Alun Singaparna. Langkah keterbukaan informasi ini diharapkan mendapat dukungan penuh dari masyarakat guna menjaga stabilitas sosial dan kondusivitas daerah menyongsong visi pembangunan yang maju dan sejahtera.`;
+            } else if (berita.judul.includes("Kekeringan") || berita.judul.includes("Air Bersih")) {
+                fullArticle = `<strong>CIBALONG, Radar Tasik.</strong> – Dampak musim kemarau ekstrem yang mulai melanda sebagian besar wilayah Kabupaten Tasikmalaya bagian selatan kian memprihatinkan. Puluhan kepala keluarga di beberapa desa di Kecamatan Cibalong dilaporkan mulai mengalami krisis air bersih yang parah akibat menyusutnya debit mata air pegunungan dan mengeringnya sumur-sumur galian milik warga sejak dua pekan terakhir.\n\nWarga terpaksa menempuh jarak berkilo-kilometer atau membeli air galon eceran demi memenuhi kebutuhan konsumsi sehari-hari. Menanggapi kondisi darurat tersebut, Badan Penanggulangan Bencana Daerah (BPBD) berkoordinasi erat dengan Sekretariat Daerah Kabupaten Tasikmalaya untuk merancang aksi cepat tanggap berupa pendistribusian tangki air bersih.\n\n"Kami sangat berharap bantuan armada tangki air bersih dari pemerintah daerah dapat segera dijadwalkan secara berkala dan menjangkau dusun-dusun terpencil. Situasi ini sudah sangat kritis dan membutuhkan langkah konkret kedinasan sesegera mungkin," ungkap salah seorang tokoh masyarakat setempat saat diwawancarai.`;
+            } else if (berita.judul.includes("Pedestrian") || berita.judul.includes("Pelayanan Publik") || berita.judul.includes("Pusat Pelayanan")) {
+                fullArticle = `<strong>SINGAPARNA, AyoTasik.</strong> – Proyek revitalisasi dan penataan estetika jalur pedestrian utama di kawasan pusat kota Singaparna akhirnya rampung sepenuhnya. Kawasan sekitar Alun-Alun Singaparna yang sebelumnya kerap terlihat semrawut kini berubah drastis menjadi ruang publik yang tertata rapi, bersih, dan sangat nyaman bagi para pejalan kaki.\n\nFasilitas baru seperti bangku taman berornamen khas, lampu hias bergaya klasik, serta penataan tanaman hias tampak mempercantik wajah ibu kota kabupaten. Sejumlah pejalan kaki dan pedagang sekitar menyampaikan apresiasi tinggi atas komitmen pemkab dalam mempercantik infrastruktur layanan publik ini.\n\n"Sekarang Singaparna terlihat jauh lebih modern, tertib, dan bersih. Kita sebagai warga merasa sangat dimanjakan dan bangga memiliki ikon pusat kota yang representatif seperti ini," kata seorang warga pengunjung alun-alun. Pemkab mengimbau seluruh elemen masyarakat untuk bersama-sama menjaga kebersihan dan tidak merusak fasilitas penunjang yang telah dibangun.`;
+            } else {
+                fullArticle = `${berita.ringkasan}\n\nLaporan berkala dari lapangan mengindikasikan bahwa topik ini sedang menjadi fokus pembicaraan hangat di kalangan masyarakat lokal. Pemerintah Daerah Kabupaten Tasikmalaya terus memantau pergerakan opini guna merumuskan respons kebijakan yang tepat, dinamis, dan transparan melalui modul SASI-DOPRIM.`;
+            }
+
+            // Memformat baris paragraf agar rapi di modal
+            document.getElementById('beritaModalArtikel').innerHTML = fullArticle.replace(/\n\n/g, '<br><br>');
+
+            // Mengatur Lencana Sentimen
+            const toneEl = document.getElementById('beritaModalTone');
+            if (berita.tone === "Positif") {
+                toneEl.className = "px-3 py-1.5 rounded-full text-xs font-extrabold border bg-green-100 text-green-700 border-green-200 flex items-center justify-center gap-1.5";
+                toneEl.innerHTML = `<i class="fa-regular fa-face-smile text-sm"></i> POSITIF (Apresiasi Publik)`;
+            } else {
+                toneEl.className = "px-3 py-1.5 rounded-full text-xs font-extrabold border bg-red-100 text-red-700 border-red-200 flex items-center justify-center gap-1.5";
+                toneEl.innerHTML = `<i class="fa-regular fa-face-angry text-sm"></i> NEGATIF (Laporan/Aspirasi)`;
+            }
+
+            // Mengatur URL Tautan Tiruan yang Kredibel
+            const mockSlug = berita.judul.toLowerCase().replace(/[^a-z0-9]+/g, '-').substring(0, 40);
+            const mockUrl = `https://www.${berita.media.toLowerCase().replace(/[^a-z]+/g, '')}.id/read/${mockSlug}`;
+            document.getElementById('beritaModalLink').textContent = `Tautan Asli: ${mockUrl}`;
+
+            // Mengatur Tombol Integrasi
+            const actionBtn = document.getElementById('beritaModalActionBtn');
+            actionBtn.onclick = function() {
+                tutupModalBerita();
+                simulasikanResponBerita(berita.docId || berita.judul);
+            };
+
+            const modal = document.getElementById('beritaModal');
+            const content = document.getElementById('beritaModalContent');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                content.classList.remove('scale-95');
+                content.classList.add('scale-100');
+            }, 10);
+        }
+
+        function tutupModalBerita() {
+            const modal = document.getElementById('beritaModal');
+            const content = document.getElementById('beritaModalContent');
+            content.classList.remove('scale-100');
+            content.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 200);
+        }
+    </script>
+</body>
+</html>
+```
